@@ -1,8 +1,8 @@
-name: Deploy PHP Portal to GitHub Pages
+name: Deploy Laravel Portal Preview to GitHub Pages
 
 on:
   push:
-    branches: ["main"]
+    branches: ["main", "laravel-v3"]
   workflow_dispatch:
 
 permissions:
@@ -28,20 +28,39 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: "8.2"
+          extensions: mbstring, xml, ctype, json, tokenizer, pdo, pdo_sqlite, curl, zip
 
-      - name: Compile PHP Views into Static HTML for GitHub Pages
+      - name: Install Laravel Dependencies & Compile Static Preview
         run: |
-          php -r 'require "api/tma_resmi.php"; syncOfficialTMAData(true);' || true
-          mkdir -p _site
-          php index.php > _site/index.html
-          php admin.php > _site/admin.html
+          cd laravel-app
+          cp .env.example .env
+          composer install --no-dev --optimize-autoloader --no-interaction
+          php artisan key:generate --force
+          touch database/database.sqlite
+          php artisan migrate --force
+          php -r 'define("PSDA_DATA_PATH", __DIR__ . "/storage/app/psda"); define("PSDA_UPLOADS_PATH", __DIR__ . "/public/uploads"); require "app/Legacy/api/tma_resmi.php"; syncOfficialTMAData(true);' || true
+          mkdir -p ../_site
+          php -r '
+            require "vendor/autoload.php";
+            $app = require "bootstrap/app.php";
+            $kernel = $app->make(Illuminate\Contracts\Http\Kernel::class);
+            foreach (["/" => "index.html", "/admin" => "admin.html"] as $uri => $out) {
+              $req = Illuminate\Http\Request::create($uri, "GET");
+              $res = $kernel->handle($req);
+              file_put_contents("../_site/" . $out, $res->getContent());
+              $kernel->terminate($req, $res);
+            }
+          '
+          cd ..
+          sed -i 's|http://localhost/||g' _site/index.html _site/admin.html
+          sed -i 's|href="http://localhost"|href="index.html"|g' _site/index.html _site/admin.html
           sed -i 's/href="admin\.php"/href="admin.html"/g' _site/index.html _site/admin.html
           sed -i 's/href="index\.php"/href="index.html"/g' _site/index.html _site/admin.html
-          cp -r assets css js webgis _site/
+          cp -r laravel-app/public/assets laravel-app/public/css laravel-app/public/js laravel-app/public/webgis _site/
           mkdir -p _site/uploads
-          cp -r uploads/images _site/uploads/
+          cp -r laravel-app/public/uploads/images _site/uploads/
           mkdir -p _site/data
-          cp data/psda_data.json data/pengaduan.json _site/data/
+          cp laravel-app/storage/app/psda/psda_data.json laravel-app/storage/app/psda/pengaduan.json _site/data/
           touch _site/.nojekyll
 
       - name: Upload Pages Artifact
