@@ -60,7 +60,12 @@ jobs:
           mkdir -p _site/uploads
           cp -r laravel-app/public/uploads/images _site/uploads/
           mkdir -p _site/data
-          cp laravel-app/storage/app/psda/psda_data.json laravel-app/storage/app/psda/pengaduan.json _site/data/
+          cp laravel-app/storage/app/psda/psda_data.json _site/data/
+          if [ -f laravel-app/storage/app/psda/pengaduan.json ]; then
+            cp laravel-app/storage/app/psda/pengaduan.json _site/data/
+          else
+            echo "[]" > _site/data/pengaduan.json
+          fi
           touch _site/.nojekyll
 
       - name: Upload Pages Artifact
