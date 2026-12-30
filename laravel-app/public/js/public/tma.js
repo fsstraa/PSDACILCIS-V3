@@ -499,37 +499,30 @@ function renderPosHidrologiList() {
 function ensureWebGISTMAReady() {
   const frame = document.getElementById('webgisTmaFrame');
   if (!frame) return;
-  const modal = document.getElementById('webgisMapModal');
-  if (modal && !modal.classList.contains('hidden') && !frame.getAttribute('src')) {
-    const dataSrc = frame.getAttribute('data-src') || 'webgis/index.html?embed=1&v=20261229-batas-big-13';
-    frame.setAttribute('src', dataSrc);
-  }
-}
-
-function openWebgisMapModal() {
-  const modal = document.getElementById('webgisMapModal');
-  if (!modal) return;
-  modal.classList.remove('hidden');
-  document.body.style.overflow = 'hidden';
-
-  const frame = document.getElementById('webgisTmaFrame');
-  if (frame && !frame.getAttribute('src')) {
-    const dataSrc = frame.getAttribute('data-src') || 'webgis/index.html?embed=1&v=20261229-batas-big-13';
-    frame.setAttribute('src', dataSrc);
+  if (!frame.getAttribute('src')) {
+    frame.setAttribute('src', 'webgis/index.html?embed=1&v=20261229-batas-big-13');
   }
   try {
-    if (frame && frame.contentWindow) {
+    if (frame.contentWindow) {
       frame.contentWindow.postMessage('open-webgis-menu', '*');
       frame.contentWindow.postMessage('refresh-webgis-tma', '*');
     }
   } catch (_) {}
 }
 
+function openWebgisMapModal() {
+  ensureWebGISTMAReady();
+  const section = document.getElementById('webgisMapSection');
+  if (section) {
+    section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
 function closeWebgisMapModal() {
-  const modal = document.getElementById('webgisMapModal');
-  if (!modal) return;
-  modal.classList.add('hidden');
-  document.body.style.overflow = '';
+  const section = document.getElementById('tmaCardsGrid');
+  if (section) {
+    section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 }
 
 function openStatusTmaModal() {
@@ -543,15 +536,6 @@ function closeStatusTmaModal() {
 window.addEventListener('message', (e) => {
   if (e && e.data === 'open-status-tma') {
     closeWebgisMapModal();
-  }
-});
-
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') {
-    const modal = document.getElementById('webgisMapModal');
-    if (modal && !modal.classList.contains('hidden')) {
-      closeWebgisMapModal();
-    }
   }
 });
 

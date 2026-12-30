@@ -27,7 +27,7 @@
             </button>
             <button type="button" onclick="openWebgisMapModal()" class="px-4 py-2 rounded-xl bg-jabar-navy hover:bg-jabar-blue text-white border border-jabar-gold/50 text-xs font-bold shadow-md flex items-center gap-2 transition-all min-h-[40px]">
               <i class="ph-bold ph-map-trifold text-base text-jabar-gold"></i>
-              <span>Buka Peta WebGIS</span>
+              <span>Lihat Peta WebGIS</span>
             </button>
           </div>
         </div>
@@ -86,7 +86,30 @@
           <div id="posHidrologiListGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4"></div>
         </div>
 
-        <!-- 4. Legend Ambang Batas Siaga Banjir -->
+        <!-- 4. Peta WebGIS Interaktif (Sejajar & Terpadu dengan Layout Data TMA) -->
+        <div id="webgisMapSection" class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-slate-200/80 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+            <div class="min-w-0">
+              <h3 class="text-base sm:text-lg font-black text-jabar-navy">Peta WebGIS Sumber Daya Air WS Ciliwung-Cisadane</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Peta interaktif jaringan pos hidrologi (PDA &amp; PCH), irigasi, situ, dan batas wilayah.</p>
+            </div>
+            <a href="webgis/index.html" target="_blank" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-jabar-navy border border-slate-200 text-xs font-bold flex items-center gap-1.5 transition-colors self-start sm:self-auto shrink-0">
+              <i class="ph-bold ph-arrows-out text-sm text-sky-600"></i>
+              <span>Layar Penuh</span>
+            </a>
+          </div>
+          <div class="w-full h-[500px] sm:h-[600px] lg:h-[660px] bg-slate-100 rounded-2xl overflow-hidden border border-slate-200 relative">
+            <iframe
+              id="webgisTmaFrame"
+              src="webgis/index.html?embed=1&v=20261229-batas-big-13"
+              class="w-full h-full border-0 block"
+              title="WebGIS Sumber Daya Air UPTD PSDA WS Ciliwung-Cisadane"
+              allowfullscreen>
+            </iframe>
+          </div>
+        </div>
+
+        <!-- 5. Legend Ambang Batas Siaga Banjir -->
         <div id="tmaSiagaSection" class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-slate-200/80 shadow-sm space-y-3 sm:space-y-4">
           <h4 class="text-[11px] sm:text-xs font-bold text-slate-700 uppercase tracking-wider">Kriteria Status Siaga Banjir Bendung Katulampa (Batas Elevasi):</h4>
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 text-xs">
@@ -106,31 +129,6 @@
               <span class="font-black text-sm block">Siaga 2 / 1</span>
               <span class="text-[11px] text-rose-600">&gt; 150 cm (Bahaya)</span>
             </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Pop-up Modal Peta WebGIS Interaktif -->
-      <div id="webgisMapModal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm p-2 sm:p-4 lg:p-6 flex items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="webgisMapModalTitle" onclick="if (event.target === this) closeWebgisMapModal();">
-        <div class="w-full max-w-[1600px] h-[92dvh] bg-white rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-200 shadow-2xl flex flex-col">
-          <div class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3 flex items-center justify-between gap-3 shrink-0">
-            <div class="min-w-0">
-              <h2 id="webgisMapModalTitle" class="text-sm sm:text-lg font-black text-jabar-navy truncate">Peta WebGIS Sumber Daya Air WS Ciliwung-Cisadane</h2>
-              <p class="text-[11px] text-slate-500 hidden sm:block">Peta interaktif jaringan pos hidrologi (PDA &amp; PCH), irigasi, situ, dan batas wilayah.</p>
-            </div>
-            <button type="button" onclick="closeWebgisMapModal()" class="px-3.5 py-2 rounded-xl bg-jabar-navy hover:bg-jabar-blue text-white text-xs font-bold flex items-center gap-1.5 transition-colors shrink-0 shadow-sm" aria-label="Tutup Peta">
-              <i class="ph-bold ph-x text-sm"></i>
-              <span>Tutup Peta</span>
-            </button>
-          </div>
-          <div class="flex-1 bg-slate-100 relative">
-            <iframe
-              id="webgisTmaFrame"
-              data-src="webgis/index.html?embed=1&v=20261229-batas-big-13"
-              class="w-full h-full border-0 block"
-              title="WebGIS Sumber Daya Air UPTD PSDA WS Ciliwung-Cisadane"
-              allowfullscreen>
-            </iframe>
           </div>
         </div>
       </div>
