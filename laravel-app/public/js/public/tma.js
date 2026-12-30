@@ -92,6 +92,7 @@ function renderTMACards() {
   });
 
   renderBerandaTMAMini();
+  renderPosHidrologiList();
 }
 
 
@@ -135,6 +136,23 @@ const TMA_CHART_PALETTE = [
   { border: '#8b5cf6', top: 'rgba(139, 92, 246, 0.28)', bottom: 'rgba(139, 92, 246, 0.0)' }
 ];
 
+let tmaChartMode = 'tma'; // 'tma' | 'debit'
+let activePosHidrologiTab = 'pda'; // 'pda' | 'pch'
+
+function getPosHistoriDebit(pos) {
+  if (Array.isArray(pos.historiDebit) && pos.historiDebit.length) {
+    return pos.historiDebit;
+  }
+  const histori = Array.isArray(pos.histori) ? pos.histori : [];
+  const currentTinggi = Number(pos.tinggi) || 0;
+  const currentDebit = Number(pos.debit) || 0;
+  if (currentTinggi <= 0 || currentDebit <= 0) {
+    return histori.map((v) => Number((Number(v || 0) * 0.08).toFixed(1)));
+  }
+  const ratio = currentDebit / currentTinggi;
+  return histori.map((v) => Number((Number(v || 0) * ratio).toFixed(1)));
+}
+
 // Plugin kustom Chart.js: Garis Crosshair Vertikal + Garis Batas Ambang Siaga 4
 const tmaModernOverlayPlugin = {
   id: 'tmaModernOverlay',
@@ -142,7 +160,7 @@ const tmaModernOverlayPlugin = {
     const { ctx, chartArea, scales } = chart;
     if (!chartArea || !scales.y) return;
 
-    // 1. Garis putus-putus Ambang Siaga 4 untuk pos pertama yang sedang aktif/terlihat
+    // 1. Garis putus-putus Ambang Siaga 4 (hanya pada mode TMA)
     const posList = (currentPSDAData && currentPSDAData.monitoringTMA) || [];
     let activePos = null;
     for (let i = 0; i < posList.length; i++) {
@@ -152,7 +170,7 @@ const tmaModernOverlayPlugin = {
       }
     }
 
-    if (activePos && activePos.ambang && activePos.ambang.siaga4) {
+    if (tmaChartMode === 'tma' && activePos && activePos.ambang && activePos.ambang.siaga4) {
       const siaga4Val = activePos.ambang.siaga4;
       const yPos = scales.y.getPixelForValue(siaga4Val);
       if (yPos >= chartArea.top && yPos <= chartArea.bottom) {
@@ -215,7 +233,7 @@ function buildTMADatasets(ctx) {
 
     return {
       label: pos.namaPos,
-      data: pos.histori || [],
+      data: tmaChartMode === 'debit' ? getPosHistoriDebit(pos) : (pos.histori || []),
       borderColor: pal.border,
       backgroundColor: grad,
       fill: true,
@@ -288,6 +306,10 @@ function initTMAChart() {
             label: function (ctxItem) {
               const pos = currentPSDAData.monitoringTMA[ctxItem.datasetIndex];
               const val = ctxItem.raw;
+              if (tmaChartMode === 'debit') {
+                const tmaVal = pos && pos.histori ? pos.histori[ctxItem.dataIndex] : '-';
+                return ` ${ctxItem.dataset.label}: ${val} m³/dtk (TMA: ${tmaVal} cm)`;
+              }
               const st = pos ? hitungStatusTMA(val, pos.ambang).text : 'Normal';
               return ` ${ctxItem.dataset.label}: ${val} cm (${st})`;
             }
@@ -297,7 +319,7 @@ function initTMAChart() {
       scales: {
         y: {
           beginAtZero: true,
-          suggestedMax: 350,
+          suggestedMax: tmaChartMode === 'debit' ? 60 : 350,
           border: { display: false },
           grid: {
             color: 'rgba(226, 232, 240, 0.75)',
@@ -307,7 +329,7 @@ function initTMAChart() {
             padding: 10,
             color: '#64748b',
             font: { family: 'Plus Jakarta Sans', size: 11, weight: '600' },
-            callback: (v) => v + ' cm'
+            callback: (v) => tmaChartMode === 'debit' ? (v + ' m³/dtk') : (v + ' cm')
           }
         },
         x: {
@@ -336,13 +358,17 @@ function renderTMAChartLegend() {
     const pal = TMA_CHART_PALETTE[idx % TMA_CHART_PALETTE.length];
     const isVisible = tmaChartInstance ? tmaChartInstance.isDatasetVisible(idx) : true;
 
+    const metricText = tmaChartMode === 'debit'
+      ? `${pos.debit ?? '-'} m³/dtk`
+      : `${pos.tinggi} cm`;
+
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = `chart-chip ${isVisible ? '' : 'inactive'}`;
     btn.innerHTML = `
       <span class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background-color: ${pal.border}"></span>
       <span>${escapeHtml(pos.namaPos)}</span>
-      <span class="font-mono text-[10px] text-slate-400">(${pos.tinggi} cm)</span>
+      <span class="font-mono text-[10px] text-slate-400">(${escapeHtml(metricText)})</span>
     `;
     btn.onclick = () => toggleTMADataset(idx);
     legendContainer.appendChild(btn);
@@ -355,6 +381,19 @@ function toggleTMADataset(idx) {
   tmaChartInstance.setDatasetVisibility(idx, !isVisible);
   tmaChartInstance.update();
   renderTMAChartLegend();
+}
+
+function setTMAChartMode(mode) {
+  tmaChartMode = mode === 'debit' ? 'debit' : 'tma';
+  const btnTma = document.getElementById('btnChartModeTma');
+  const btnDebit = document.getElementById('btnChartModeDebit');
+  if (btnTma && btnDebit) {
+    const activeCls = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-jabar-navy text-white shadow-sm';
+    const inactiveCls = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-jabar-navy';
+    btnTma.className = tmaChartMode === 'tma' ? activeCls : inactiveCls;
+    btnDebit.className = tmaChartMode === 'debit' ? activeCls : inactiveCls;
+  }
+  initTMAChart();
 }
 
 function updateTMAChart() {
@@ -376,7 +415,7 @@ function updateTMAChart() {
 
   posList.forEach((pos, idx) => {
     if (tmaChartInstance.data.datasets[idx]) {
-      tmaChartInstance.data.datasets[idx].data = pos.histori || [];
+      tmaChartInstance.data.datasets[idx].data = tmaChartMode === 'debit' ? getPosHistoriDebit(pos) : (pos.histori || []);
       tmaChartInstance.data.datasets[idx].label = pos.namaPos;
     }
   });
@@ -385,49 +424,133 @@ function updateTMAChart() {
   renderTMAChartLegend();
 }
 
+function switchPosHidrologiTab(tab) {
+  activePosHidrologiTab = tab === 'pch' ? 'pch' : 'pda';
+  const btnPda = document.getElementById('btnTabPosPda');
+  const btnPch = document.getElementById('btnTabPosPch');
+  if (btnPda && btnPch) {
+    const activeCls = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-jabar-navy text-white shadow-sm transition-all';
+    const inactiveCls = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-jabar-navy transition-all';
+    btnPda.className = activePosHidrologiTab === 'pda' ? activeCls : inactiveCls;
+    btnPch.className = activePosHidrologiTab === 'pch' ? activeCls : inactiveCls;
+  }
+  renderPosHidrologiList();
+}
+
+function renderPosHidrologiList() {
+  const grid = document.getElementById('posHidrologiListGrid');
+  if (!grid) return;
+
+  const dataSource = window.DATA || {};
+  const features = activePosHidrologiTab === 'pch'
+    ? ((dataSource.posPCH && dataSource.posPCH.features) || [])
+    : ((dataSource.posPDA && dataSource.posPDA.features) || []);
+
+  if (!features.length) {
+    grid.innerHTML = '<p class="text-xs text-slate-500 col-span-full py-4 text-center">Data pos hidrologi belum tersedia.</p>';
+    return;
+  }
+
+  grid.innerHTML = features.map((f) => {
+    const p = f.properties || {};
+    const nama = p.NAMOBJ || 'Pos Hidrologi';
+    const sumber = p.Sumber || 'BBWS Ciliwung-Cisadane';
+    const kode = p.Kode_Alat || '-';
+    const statusAlat = (p.Status_Alat || p.Status || 'online').toLowerCase();
+    const isOffline = statusAlat === 'offline';
+    const badgeCls = isOffline
+      ? 'bg-slate-100 text-slate-600 border-slate-200'
+      : 'bg-emerald-50 text-emerald-700 border-emerald-200';
+
+    let nilaiLabel = 'Status';
+    let nilaiText = p.Status || 'Aktif';
+    if (activePosHidrologiTab === 'pda') {
+      nilaiLabel = 'TMA Terkini';
+      if (p.TMA_cm !== undefined) nilaiText = `${p.TMA_cm} cm`;
+      else if (p.TMA_m !== undefined && p.TMA_m !== '-') nilaiText = `${p.TMA_m} m`;
+      else nilaiText = '-';
+    } else {
+      nilaiLabel = 'Curah Hujan';
+      nilaiText = p.Curah_Hujan_mm !== undefined ? `${p.Curah_Hujan_mm} mm` : '0 mm';
+    }
+
+    return `
+      <div class="rounded-2xl border border-slate-200/90 bg-slate-50/70 hover:bg-white p-3.5 transition-all hover:shadow-md flex flex-col justify-between gap-2.5">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <span class="text-[10px] font-mono font-bold text-slate-500 bg-white px-2 py-0.5 rounded border border-slate-200">${escapeHtml(kode)}</span>
+            <h4 class="text-xs sm:text-sm font-extrabold text-jabar-navy mt-1.5 leading-snug">${escapeHtml(nama)}</h4>
+          </div>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${badgeCls} uppercase shrink-0">${escapeHtml(statusAlat)}</span>
+        </div>
+        <div class="flex items-center justify-between text-[11px] pt-2 border-t border-slate-200/70">
+          <span class="text-slate-500">${nilaiLabel}: <strong class="text-jabar-navy">${escapeHtml(nilaiText)}</strong></span>
+          <button type="button" onclick="openWebgisMapModal()" class="text-sky-600 hover:text-sky-800 font-bold flex items-center gap-1">
+            <i class="ph-bold ph-map-pin"></i>
+            <span>Peta</span>
+          </button>
+        </div>
+        <p class="text-[10px] text-slate-400 truncate" title="${escapeHtml(sumber)}">${escapeHtml(sumber)}</p>
+      </div>
+    `;
+  }).join('');
+}
+
 function ensureWebGISTMAReady() {
   const frame = document.getElementById('webgisTmaFrame');
   if (!frame) return;
-  if (!frame.getAttribute('src')) {
-    frame.setAttribute('src', 'webgis/index.html?embed=1&v=20261229-batas-big-13');
+  const modal = document.getElementById('webgisMapModal');
+  if (modal && !modal.classList.contains('hidden') && !frame.getAttribute('src')) {
+    const dataSrc = frame.getAttribute('data-src') || 'webgis/index.html?embed=1&v=20261229-batas-big-13';
+    frame.setAttribute('src', dataSrc);
+  }
+}
+
+function openWebgisMapModal() {
+  const modal = document.getElementById('webgisMapModal');
+  if (!modal) return;
+  modal.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+
+  const frame = document.getElementById('webgisTmaFrame');
+  if (frame && !frame.getAttribute('src')) {
+    const dataSrc = frame.getAttribute('data-src') || 'webgis/index.html?embed=1&v=20261229-batas-big-13';
+    frame.setAttribute('src', dataSrc);
   }
   try {
-    if (frame.contentWindow) {
+    if (frame && frame.contentWindow) {
       frame.contentWindow.postMessage('open-webgis-menu', '*');
       frame.contentWindow.postMessage('refresh-webgis-tma', '*');
     }
   } catch (_) {}
 }
 
-function openStatusTmaModal() {
-  const modal = document.getElementById('statusTmaModal');
-  if (!modal) return;
-  modal.classList.remove('hidden');
-  document.body.style.overflow = 'hidden';
-  renderTMACards();
-  requestAnimationFrame(() => {
-    initTMAChart();
-  });
-}
-
-function closeStatusTmaModal() {
-  const modal = document.getElementById('statusTmaModal');
+function closeWebgisMapModal() {
+  const modal = document.getElementById('webgisMapModal');
   if (!modal) return;
   modal.classList.add('hidden');
   document.body.style.overflow = '';
 }
 
+function openStatusTmaModal() {
+  closeWebgisMapModal();
+}
+
+function closeStatusTmaModal() {
+  closeWebgisMapModal();
+}
+
 window.addEventListener('message', (e) => {
   if (e && e.data === 'open-status-tma') {
-    openStatusTmaModal();
+    closeWebgisMapModal();
   }
 });
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
-    const modal = document.getElementById('statusTmaModal');
+    const modal = document.getElementById('webgisMapModal');
     if (modal && !modal.classList.contains('hidden')) {
-      closeStatusTmaModal();
+      closeWebgisMapModal();
     }
   }
 });
