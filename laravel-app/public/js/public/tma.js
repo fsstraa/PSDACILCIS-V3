@@ -498,9 +498,11 @@ function renderPosHidrologiList() {
 
 function ensureWebGISTMAReady() {
   const frame = document.getElementById('webgisTmaFrame');
-  if (!frame) return;
-  if (!frame.getAttribute('src')) {
-    frame.setAttribute('src', 'webgis/index.html?embed=1&v=20261229-batas-big-13');
+  const mapScreen = document.getElementById('tmaMapScreen');
+  if (!frame || !mapScreen) return;
+  if (!mapScreen.classList.contains('hidden') && !frame.getAttribute('src')) {
+    const dataSrc = frame.getAttribute('data-src') || 'webgis/index.html?embed=1&v=20261229-batas-big-13';
+    frame.setAttribute('src', dataSrc);
   }
   try {
     if (frame.contentWindow) {
@@ -511,18 +513,41 @@ function ensureWebGISTMAReady() {
 }
 
 function openWebgisMapModal() {
-  ensureWebGISTMAReady();
-  const section = document.getElementById('webgisMapSection');
-  if (section) {
-    section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const dataScreen = document.getElementById('tmaDataScreen');
+  const mapScreen = document.getElementById('tmaMapScreen');
+  if (!dataScreen || !mapScreen) return;
+
+  dataScreen.classList.add('hidden');
+  mapScreen.classList.remove('hidden');
+
+  const frame = document.getElementById('webgisTmaFrame');
+  if (frame && !frame.getAttribute('src')) {
+    const dataSrc = frame.getAttribute('data-src') || 'webgis/index.html?embed=1&v=20261229-batas-big-13';
+    frame.setAttribute('src', dataSrc);
   }
+  try {
+    if (frame && frame.contentWindow) {
+      frame.contentWindow.postMessage('open-webgis-menu', '*');
+      frame.contentWindow.postMessage('refresh-webgis-tma', '*');
+    }
+  } catch (_) {}
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function closeWebgisMapModal() {
-  const section = document.getElementById('tmaCardsGrid');
-  if (section) {
-    section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const dataScreen = document.getElementById('tmaDataScreen');
+  const mapScreen = document.getElementById('tmaMapScreen');
+  if (!dataScreen || !mapScreen) return;
+
+  mapScreen.classList.add('hidden');
+  dataScreen.classList.remove('hidden');
+
+  if (tmaChartInstance) {
+    requestAnimationFrame(() => {
+      tmaChartInstance.resize();
+    });
   }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function openStatusTmaModal() {

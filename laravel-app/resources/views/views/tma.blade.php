@@ -1,9 +1,11 @@
-﻿    <!-- VIEW 2: DATA TMA, PCH, POS PDA, GRAFIK DEBIT & TMA + POPUP PETA WEBGIS -->
+﻿    <!-- VIEW 2: DATA TMA, PCH, POS PDA, GRAFIK DEBIT & TMA + HALAMAN PETA WEBGIS -->
     <!-- ======================================================================= -->
     <section id="view-tma" class="view-panel bg-slate-50">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
 
-        <!-- Header & Kontrol Data TMA / PCH + Tombol Pop-up Peta -->
+      <!-- LAYAR 1: DATA TMA, PCH, POS PDA & GRAFIK (MUNCUL DULUAN) -->
+      <div id="tmaDataScreen" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
+
+        <!-- Header & Kontrol Data TMA / PCH + Tombol Tampilkan Peta -->
         <div class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 px-4 sm:px-6 py-4 sm:py-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div class="min-w-0">
             <span class="text-[10px] font-bold text-sky-600 uppercase tracking-widest bg-sky-50 px-2.5 py-1 rounded-full">Telemetri Hidrologi Real-Time</span>
@@ -27,7 +29,7 @@
             </button>
             <button type="button" onclick="openWebgisMapModal()" class="px-4 py-2 rounded-xl bg-jabar-navy hover:bg-jabar-blue text-white border border-jabar-gold/50 text-xs font-bold shadow-md flex items-center gap-2 transition-all min-h-[40px]">
               <i class="ph-bold ph-map-trifold text-base text-jabar-gold"></i>
-              <span>Lihat Peta WebGIS</span>
+              <span>Tampilkan Peta</span>
             </button>
           </div>
         </div>
@@ -78,7 +80,7 @@
               </div>
               <button type="button" onclick="openWebgisMapModal()" class="px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold flex items-center gap-1.5 transition-colors">
                 <i class="ph-bold ph-map-pin text-sm"></i>
-                <span>Lihat Sebaran di Peta</span>
+                <span>Tampilkan Peta</span>
               </button>
             </div>
           </div>
@@ -86,30 +88,7 @@
           <div id="posHidrologiListGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4"></div>
         </div>
 
-        <!-- 4. Peta WebGIS Interaktif (Sejajar & Terpadu dengan Layout Data TMA) -->
-        <div id="webgisMapSection" class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-slate-200/80 shadow-sm space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
-            <div class="min-w-0">
-              <h3 class="text-base sm:text-lg font-black text-jabar-navy">Peta WebGIS Sumber Daya Air WS Ciliwung-Cisadane</h3>
-              <p class="text-xs text-slate-500 mt-0.5">Peta interaktif jaringan pos hidrologi (PDA &amp; PCH), irigasi, situ, dan batas wilayah.</p>
-            </div>
-            <a href="webgis/index.html" target="_blank" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-jabar-navy border border-slate-200 text-xs font-bold flex items-center gap-1.5 transition-colors self-start sm:self-auto shrink-0">
-              <i class="ph-bold ph-arrows-out text-sm text-sky-600"></i>
-              <span>Layar Penuh</span>
-            </a>
-          </div>
-          <div class="w-full h-[500px] sm:h-[600px] lg:h-[660px] bg-slate-100 rounded-2xl overflow-hidden border border-slate-200 relative">
-            <iframe
-              id="webgisTmaFrame"
-              src="webgis/index.html?embed=1&v=20261229-batas-big-13"
-              class="w-full h-full border-0 block"
-              title="WebGIS Sumber Daya Air UPTD PSDA WS Ciliwung-Cisadane"
-              allowfullscreen>
-            </iframe>
-          </div>
-        </div>
-
-        <!-- 5. Legend Ambang Batas Siaga Banjir -->
+        <!-- 4. Legend Ambang Batas Siaga Banjir -->
         <div id="tmaSiagaSection" class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-slate-200/80 shadow-sm space-y-3 sm:space-y-4">
           <h4 class="text-[11px] sm:text-xs font-bold text-slate-700 uppercase tracking-wider">Kriteria Status Siaga Banjir Bendung Katulampa (Batas Elevasi):</h4>
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 text-xs">
@@ -132,6 +111,32 @@
           </div>
         </div>
       </div>
+
+      <!-- LAYAR 2: HALAMAN PETA WEBGIS (UKURAN SAMA DENGAN LAYAR DATA TMA: max-w-7xl) -->
+      <div id="tmaMapScreen" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-4 sm:space-y-5">
+        <div class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 px-4 sm:px-6 py-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="min-w-0">
+            <span class="text-[10px] font-bold text-sky-600 uppercase tracking-widest bg-sky-50 px-2.5 py-1 rounded-full">Peta Hidrologi Interaktif</span>
+            <h2 class="text-lg sm:text-2xl font-black text-jabar-navy mt-1 leading-snug">Peta WebGIS Sumber Daya Air WS Ciliwung-Cisadane</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Sebaran Pos Duga Air (PDA), Pos Curah Hujan (PCH), jaringan irigasi, situ, dan batas wilayah.</p>
+          </div>
+          <button type="button" onclick="closeWebgisMapModal()" class="px-4 py-2.5 rounded-xl bg-jabar-navy hover:bg-jabar-blue text-white border border-jabar-gold/50 text-xs font-bold shadow-md flex items-center gap-2 transition-all self-start sm:self-auto shrink-0">
+            <i class="ph-bold ph-arrow-left text-sm text-jabar-gold"></i>
+            <span>Kembali ke Data TMA</span>
+          </button>
+        </div>
+
+        <div class="w-full h-[calc(100dvh-15rem)] min-h-[520px] sm:min-h-[600px] lg:min-h-[650px] bg-slate-100 rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-200 shadow-md relative">
+          <iframe
+            id="webgisTmaFrame"
+            data-src="webgis/index.html?embed=1&v=20261229-batas-big-13"
+            class="w-full h-full border-0 block"
+            title="WebGIS Sumber Daya Air UPTD PSDA WS Ciliwung-Cisadane"
+            allowfullscreen>
+          </iframe>
+        </div>
+      </div>
+
     </section>
 
     <!-- ======================================================================= -->
