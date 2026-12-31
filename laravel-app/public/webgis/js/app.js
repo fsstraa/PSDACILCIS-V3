@@ -101,6 +101,10 @@ if (elSumber) {
       if (g.jenis === 'aksi-status-tma') {
         return `<div class="menu-aksi-wrap"><button type="button" class="menu-aksi" data-action="open-status-tma">${ikon(g.ikon)}<span class="nm">${g.nama}</span><span class="aksi-badge">Grafik</span></button></div>`;
       }
+      if (g.jenis === 'tautan') {
+        const sep = g.url.includes('?') ? '&' : '?';
+        return `<div class="menu-aksi-wrap"><button type="button" class="menu-aksi" onclick="window.location.href='${g.url}${sep}embed=1'">${ikon(g.ikon)}<span class="nm">${g.nama}</span><span class="aksi-badge">3D</span></button></div>`;
+      }
       const buka = (g.id in terbuka) ? terbuka[g.id] : g.buka;
       return `<details data-id="${g.id}"${buka ? ' open' : ''}><summary>${ikon(g.ikon)}<span class="nm">${g.nama}</span><span class="jml"></span></summary>${isiMenu(g)}</details>`;
     }).join('');
@@ -1134,7 +1138,32 @@ async function bacaShp(base, namaDI) {
     }));
     const ok = hasil.filter((h) => h.status === 'fulfilled');
     if (!ok.length) throw hasil[0].reason;
-    return ok.flatMap((h) => h.value).filter((f) => diWSCilcis(f.geometry.coordinates));
+    return ok.flatMap((h) => h.value).filter((f) => diWSCilcis(f.geometry.coordinates) && titikDalamBatasAdm(f.geometry.coordinates));
+  }
+
+  function titikDalamRing(pt, ring) {
+    const x = pt[0], y = pt[1];
+    let inside = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const xi = ring[i][0], yi = ring[i][1];
+      const xj = ring[j][0], yj = ring[j][1];
+      const intersect = ((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / ((yj - yi) || 1e-12) + xi);
+      if (intersect) inside = !inside;
+    }
+    return inside;
+  }
+
+  function titikDalamBatasAdm(coords) {
+    if (!Array.isArray(coords) || coords.length < 2) return false;
+    const adm = window.DATA && window.DATA.admKabKota;
+    if (!adm || !Array.isArray(adm.features) || !adm.features.length) return true;
+    const pt = [Number(coords[0]), Number(coords[1])];
+    return adm.features.some((f) => {
+      const g = f.geometry;
+      if (!g) return false;
+      const polys = g.type === 'Polygon' ? [g.coordinates] : (g.type === 'MultiPolygon' ? g.coordinates : []);
+      return polys.some((poly) => Array.isArray(poly[0]) && titikDalamRing(pt, poly[0]));
+    });
   }
 
   function layerDSDA({ idItem, judul, nomor, warna, legenda, tambahanAwal }) {
@@ -1166,8 +1195,11 @@ async function bacaShp(base, namaDI) {
     let jumlahLokal = 0;
     adaAwal.forEach((fc) => {
       if (fc && Array.isArray(fc.features) && fc.features.length) {
-        layer.addData(fc);
-        jumlahLokal += fc.features.length;
+        const dalamBatas = fc.features.filter((f) => f.geometry && titikDalamBatasAdm(f.geometry.coordinates));
+        if (dalamBatas.length) {
+          layer.addData({ type: 'FeatureCollection', features: dalamBatas });
+          jumlahLokal += dalamBatas.length;
+        }
       }
     });
     let dimuat = false;
@@ -1224,6 +1256,7 @@ async function bacaShp(base, namaDI) {
       if (!m) return;
       const lat = parseFloat(m[1]), lng = parseFloat(m[2]);
       if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+      if (!titikDalamBatasAdm([lng, lat])) return;
       const warna = warnaStatusTMA(pos.status);
       const marker = L.circleMarker([lat, lng], {
         pane: 'pTMALive', radius: 9, color: '#ffffff', weight: 2.5, fillColor: warna, fillOpacity: 0.95
