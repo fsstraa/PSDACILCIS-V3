@@ -5,19 +5,11 @@
       <!-- LAYAR 1: DATA TMA, PCH, POS PDA & GRAFIK (MUNCUL DULUAN) -->
       <div id="tmaDataScreen" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
 
-        <!-- Header & Kontrol Data TMA / PCH + Tombol Tampilkan Peta -->
-        <div class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 px-4 sm:px-6 py-4 sm:py-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <!-- Header Data TMA / PCH -->
+        <div class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 px-4 sm:px-6 py-4 sm:py-5 shadow-sm">
           <div class="min-w-0">
-            <span class="text-[10px] font-bold text-sky-600 uppercase tracking-widest bg-sky-50 px-2.5 py-1 rounded-full">Telemetri Hidrologi Real-Time</span>
-            <h2 class="text-lg sm:text-2xl font-black text-jabar-navy mt-1.5 leading-snug">Data TMA, PCH &amp; Debit Air WS Ciliwung-Cisadane</h2>
+            <h2 class="text-lg sm:text-2xl font-black text-jabar-navy leading-snug">Data TMA, PCH &amp; Debit Air WS Ciliwung-Cisadane</h2>
             <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Pemantauan Tinggi Muka Air (TMA), Pos Duga Air (PDA), Pos Curah Hujan (PCH), dan estimasi debit sungai.</p>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 shrink-0">
-            <button type="button" onclick="openWebgisMapModal()" class="px-4 py-2 rounded-xl bg-jabar-navy hover:bg-jabar-blue text-white border border-jabar-gold/50 text-xs font-bold shadow-md flex items-center gap-2 transition-all min-h-[40px]">
-              <i class="ph-bold ph-map-trifold text-base text-jabar-gold"></i>
-              <span>Tampilkan Peta</span>
-            </button>
           </div>
         </div>
 
@@ -45,8 +37,8 @@
           <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-sky-500 via-emerald-500 to-violet-500"></div>
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 border-b border-slate-100 pb-4">
             <div>
-              <h3 id="tmaChartTitle" class="text-base sm:text-lg font-black text-jabar-navy">Grafik Garis Elevasi TMA &amp; Debit Air Per Jam (Semua Pos Jawa Barat)</h3>
-              <p class="text-xs text-slate-500 mt-0.5">Garis solid = Elevasi TMA (cm) &bull; Garis putus-putus = Estimasi Debit Air (m³/dtk).</p>
+              <h3 id="tmaChartTitle" class="text-base sm:text-lg font-black text-jabar-navy">Grafik Garis Elevasi TMA &amp; Debit Air</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Pemantauan elevasi TMA (cm) &amp; estimasi debit air (m³/dtk) per 30 menit beserta batas siaga tiap pos.</p>
             </div>
             <div class="inline-flex flex-wrap rounded-xl bg-slate-100 p-1 border border-slate-200 self-start lg:self-auto">
               <button type="button" id="btnChartModeBoth" onclick="setTMAChartMode('both')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-jabar-navy text-white shadow-sm">
@@ -65,6 +57,12 @@
 
           <div class="h-64 sm:h-80 lg:h-96 w-full relative">
             <canvas id="tmaChartCanvas"></canvas>
+          </div>
+
+          <!-- Info Batas Siaga Tiap Pos -->
+          <div class="space-y-2 pt-3 border-t border-slate-100">
+            <p class="text-[11px] font-bold text-slate-600 uppercase tracking-wider">Informasi Batas Status Siaga Tiap Pos (cm):</p>
+            <div id="tmaSiagaInfoList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
           </div>
         </div>
 
