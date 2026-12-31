@@ -167,32 +167,35 @@ function renderTMACards() {
   renderBerandaTMAMini();
 }
 
-async function refreshTMADataManual() {
-  showToast('Menghubungi server telemetri resmi BBWS Ciliwung Cisadane & DSDA...', 'info');
-  const syncRes = await syncOfficialTMAApi(true);
-  if (syncRes.ok && syncRes.data && syncRes.data.monitoringTMA) {
-    currentPSDAData = syncRes.data;
-    renderTMACards();
-    updateTMAChart();
-    try {
-      const frame = document.getElementById('webgisTmaFrame');
-      if (frame && frame.contentWindow) frame.contentWindow.postMessage('refresh-webgis-tma', '*');
-    } catch (_) {}
-    showToast(syncRes.message || 'Data TMA resmi berhasil disinkronkan!', 'success');
-    return;
-  }
+async function autoRefreshTMADataSilent() {
+  try {
+    const syncRes = await syncOfficialTMAApi(false);
+    if (syncRes && syncRes.ok && syncRes.data && syncRes.data.monitoringTMA) {
+      currentPSDAData = syncRes.data;
+      renderTMACards();
+      updateTMAChart();
+      try {
+        const frame = document.getElementById('webgisTmaFrame');
+        if (frame && frame.contentWindow) frame.contentWindow.postMessage('refresh-webgis-tma', '*');
+      } catch (_) {}
+      return;
+    }
 
-  const freshData = await fetchPSDAData();
-  if (freshData && freshData.monitoringTMA && freshData.monitoringTMA.length) {
-    currentPSDAData = freshData;
-    renderTMACards();
-    updateTMAChart();
-    try {
-      const frame = document.getElementById('webgisTmaFrame');
-      if (frame && frame.contentWindow) frame.contentWindow.postMessage('refresh-webgis-tma', '*');
-    } catch (_) {}
-    showToast('Data TMA berhasil disegarkan dari server!', 'info');
-  }
+    const freshData = await fetchPSDAData();
+    if (freshData && freshData.monitoringTMA && freshData.monitoringTMA.length) {
+      currentPSDAData = freshData;
+      renderTMACards();
+      updateTMAChart();
+      try {
+        const frame = document.getElementById('webgisTmaFrame');
+        if (frame && frame.contentWindow) frame.contentWindow.postMessage('refresh-webgis-tma', '*');
+      } catch (_) {}
+    }
+  } catch (_) {}
+}
+
+async function refreshTMADataManual() {
+  await autoRefreshTMADataSilent();
 }
 
 /**

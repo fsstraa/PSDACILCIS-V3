@@ -14,19 +14,6 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 shrink-0">
-            <div class="bg-slate-50 px-3 py-2 rounded-xl border border-slate-200 text-[11px] sm:text-xs flex items-center gap-1.5 min-h-[40px]">
-              <i class="ph-bold ph-clock-countdown text-amber-500 shrink-0"></i>
-              <span class="text-slate-500">Waktu:</span>
-              <span id="tmaSyncTime" class="font-bold text-slate-800 tabular-nums">14:00:00 WIB</span>
-            </div>
-            <div class="bg-emerald-50 border border-emerald-200 text-emerald-700 px-3 py-2 rounded-xl text-[11px] font-bold flex items-center gap-1.5 min-h-[40px]">
-              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
-              <span>Auto-Refresh</span>
-            </div>
-            <button type="button" onclick="refreshTMADataManual()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-jabar-navy border border-slate-200 text-xs font-bold flex items-center gap-1.5 transition-all min-h-[40px]" title="Muat Ulang Data TMA Terkini">
-              <i class="ph-bold ph-arrows-clockwise text-sm text-sky-600"></i>
-              <span>Segarkan Data</span>
-            </button>
             <button type="button" onclick="openWebgisMapModal()" class="px-4 py-2 rounded-xl bg-jabar-navy hover:bg-jabar-blue text-white border border-jabar-gold/50 text-xs font-bold shadow-md flex items-center gap-2 transition-all min-h-[40px]">
               <i class="ph-bold ph-map-trifold text-base text-jabar-gold"></i>
               <span>Tampilkan Peta</span>
@@ -34,25 +21,19 @@
           </div>
         </div>
 
-        <!-- 1. Daftar Terpadu Pos Duga Air (PDA) & Pos Curah Hujan (PCH) Wilayah Jawa Barat -->
+        <!-- 1. Daftar Terpadu Pos Duga Air (PDA) & Pos Curah Hujan (PCH) -->
         <div class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-slate-200/80 shadow-sm space-y-4">
-          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-100 pb-4">
-            <div>
-              <h3 class="text-base sm:text-lg font-black text-jabar-navy">Daftar Pos Duga Air (PDA) &amp; Pos Curah Hujan (PCH) — Wilayah Sungai Ciliwung Cisadane</h3>
-              <p class="text-xs text-slate-500 mt-0.5">Menampilkan seluruh pos hidrologi di dalam Wilayah Sungai Ciliwung Cisadane</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <div class="inline-flex flex-wrap rounded-xl bg-slate-100 p-1 border border-slate-200">
-                <button type="button" id="btnTabPosAll" onclick="switchPosHidrologiTab('all')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-jabar-navy text-white shadow-sm transition-all">
-                  Semua Pos (PDA &amp; PCH)
-                </button>
-                <button type="button" id="btnTabPosPda" onclick="switchPosHidrologiTab('pda')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-jabar-navy transition-all">
-                  Pos Duga Air (PDA)
-                </button>
-                <button type="button" id="btnTabPosPch" onclick="switchPosHidrologiTab('pch')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-jabar-navy transition-all">
-                  Pos Curah Hujan (PCH)
-                </button>
-              </div>
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div class="inline-flex flex-wrap rounded-xl bg-slate-100 p-1 border border-slate-200">
+              <button type="button" id="btnTabPosAll" onclick="switchPosHidrologiTab('all')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-jabar-navy text-white shadow-sm transition-all">
+                Semua Pos (PDA &amp; PCH)
+              </button>
+              <button type="button" id="btnTabPosPda" onclick="switchPosHidrologiTab('pda')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-jabar-navy transition-all">
+                Pos Duga Air (PDA)
+              </button>
+              <button type="button" id="btnTabPosPch" onclick="switchPosHidrologiTab('pch')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-jabar-navy transition-all">
+                Pos Curah Hujan (PCH)
+              </button>
             </div>
           </div>
 

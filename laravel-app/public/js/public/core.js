@@ -60,17 +60,20 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (typeof ensureOffice3DMapReady === 'function') ensureOffice3DMapReady();
   }, 120);
 
-  // 5. Polling otomatis ke server setiap 60 detik untuk sinkronisasi TMA & konten real-time
+  // 5. Sinkronisasi otomatis real-time saat web dibuka & polling setiap 60 detik
+  if (typeof autoRefreshTMADataSilent === 'function') {
+    autoRefreshTMADataSilent();
+  }
   setInterval(async () => {
-    const freshData = await fetchPSDAData();
-    if (freshData && freshData.monitoringTMA && freshData.monitoringTMA.length) {
-      currentPSDAData = freshData;
-      renderTMACards();
-      updateTMAChart();
-      try {
-        const frame = document.getElementById('webgisTmaFrame');
-        if (frame && frame.contentWindow) frame.contentWindow.postMessage('refresh-webgis-tma', '*');
-      } catch (_) {}
+    if (typeof autoRefreshTMADataSilent === 'function') {
+      await autoRefreshTMADataSilent();
+    } else {
+      const freshData = await fetchPSDAData();
+      if (freshData && freshData.monitoringTMA && freshData.monitoringTMA.length) {
+        currentPSDAData = freshData;
+        renderTMACards();
+        updateTMAChart();
+      }
     }
   }, 60000);
 
@@ -140,6 +143,9 @@ function switchPublicView(viewName, skipScrollTop = false) {
   // Tindakan spesifik per view
   if (target === 'tma') {
     setTimeout(() => {
+      if (typeof autoRefreshTMADataSilent === 'function') {
+        autoRefreshTMADataSilent();
+      }
       if (typeof ensureWebGISTMAReady === 'function') {
         ensureWebGISTMAReady();
       }

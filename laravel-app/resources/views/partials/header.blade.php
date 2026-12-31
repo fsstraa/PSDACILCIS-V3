@@ -65,11 +65,15 @@
           <div id="navDropdownLayanan" class="nav-dropdown-menu hidden absolute right-0 top-full mt-2 w-80 bg-white rounded-2xl border border-slate-200 shadow-xl p-2 z-50 space-y-1">
             <button type="button" onclick="closeNavDropdowns(); switchPublicView('layanan')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-sky-50 text-xs font-bold text-slate-700 hover:text-jabar-navy transition-colors flex items-center gap-2.5">
               <i class="ph-bold ph-paper-plane-tilt text-sky-600 text-base shrink-0"></i>
-              <span>Layanan Pengajuan</span>
+              <span>Layanan Pengajuan dan Permohonan</span>
             </button>
-            <button type="button" onclick="closeNavDropdowns(); switchPublicView('tma')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-sky-50 text-xs font-bold text-slate-700 hover:text-jabar-navy transition-colors flex items-center gap-2.5">
+            <button type="button" onclick="closeNavDropdowns(); switchPublicView('tma'); if (typeof closeWebgisMapModal === 'function') closeWebgisMapModal();" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-sky-50 text-xs font-bold text-slate-700 hover:text-jabar-navy transition-colors flex items-center gap-2.5">
+              <i class="ph-bold ph-chart-line-up text-amber-600 text-base shrink-0"></i>
+              <span>Monitoring PDA, PCH dan TMA</span>
+            </button>
+            <button type="button" onclick="closeNavDropdowns(); switchPublicView('tma'); if (typeof openWebgisMapModal === 'function') openWebgisMapModal();" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-sky-50 text-xs font-bold text-slate-700 hover:text-jabar-navy transition-colors flex items-center gap-2.5">
               <i class="ph-bold ph-map-trifold text-emerald-600 text-base shrink-0"></i>
-              <span>Data TMA, PCH &amp; Data Aset WS PSDA Ciliwung-Cisadane</span>
+              <span>PETA</span>
             </button>
           </div>
         </div>
@@ -111,8 +115,9 @@
         <i class="ph-bold ph-caret-down text-xs"></i>
       </summary>
       <div class="pl-3 pb-2 space-y-1">
-        <button type="button" onclick="switchPublicView('layanan'); toggleMobileNav();" class="block w-full text-left py-1.5 text-xs font-semibold text-slate-600 hover:text-sky-600">Layanan Pengajuan</button>
-        <button type="button" onclick="switchPublicView('tma'); toggleMobileNav();" class="block w-full text-left py-1.5 text-xs font-semibold text-slate-600 hover:text-sky-600">Data TMA, PCH &amp; Data Aset WS PSDA Ciliwung-Cisadane</button>
+        <button type="button" onclick="switchPublicView('layanan'); toggleMobileNav();" class="block w-full text-left py-1.5 text-xs font-semibold text-slate-600 hover:text-sky-600">Layanan Pengajuan dan Permohonan</button>
+        <button type="button" onclick="switchPublicView('tma'); if (typeof closeWebgisMapModal === 'function') closeWebgisMapModal(); toggleMobileNav();" class="block w-full text-left py-1.5 text-xs font-semibold text-slate-600 hover:text-sky-600">Monitoring PDA, PCH dan TMA</button>
+        <button type="button" onclick="switchPublicView('tma'); if (typeof openWebgisMapModal === 'function') openWebgisMapModal(); toggleMobileNav();" class="block w-full text-left py-1.5 text-xs font-semibold text-slate-600 hover:text-sky-600">PETA</button>
       </div>
     </details>
 
