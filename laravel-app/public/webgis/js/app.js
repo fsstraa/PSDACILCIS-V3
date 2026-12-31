@@ -292,7 +292,7 @@ if (elSumber) {
      Garis putih tanpa isian, nama wilayah putih dengan tepi gelap agar terbaca di atas citra. */
   const geoAdm = L.geoJSON(window.DATA.admKabKota, {
     pane: 'pAdm',
-    style: { color: '#fff59d', weight: 2.2, opacity: .95, fill: false },
+    style: { color: '#ffffff', weight: 2.2, opacity: .95, fill: false },
     onEachFeature: (f, l) => {
       l.bindPopup(`<b>${f.properties.nama}</b><br>${f.properties.jenis}`);
       l.on('mouseover', () => l.setStyle({ weight: 2.5, opacity: 1 }));
@@ -307,7 +307,7 @@ if (elSumber) {
   const admKabKota = L.layerGroup([geoAdm].concat(labelAdm));
   Fitur.daftar('batas-adm', admKabKota, true, {
     judul: 'Batas Administrasi',
-    isi: [{ garis: true, warna: '#fff59d', tebal: 2.2, label: 'Batas Kabupaten/Kota', gelap: true }]
+    isi: [{ garis: true, warna: '#ffffff', tebal: 2.2, label: 'Batas Kabupaten/Kota', gelap: true }]
   });
   batasAwal = geoAdm.getBounds();
   peta.fitBounds(batasAwal);
@@ -1594,7 +1594,7 @@ async function bacaShp(base, namaDI) {
   };
   daftarBatasBIG({
     idItem: 'batas-kec', judul: 'Batas Kecamatan', dataKey: 'admKecamatan', layanan: 'BATAS_KECAMATAN_AR',
-    kolom: 'NAMOBJ,WADMKC,WADMKK,LUASWH', warna: '#ffd54f', weight: 1.4, ketJenis: 'Kecamatan'
+    kolom: 'NAMOBJ,WADMKC,WADMKK,LUASWH', warna: '#fff59d', weight: 1.4, ketJenis: 'Kecamatan'
   });
   daftarBatasBIG({
     idItem: 'batas-desakel', judul: 'Batas Desa/Kelurahan', dataKey: 'admDesaKel', layanan: 'BATAS_DESAKEL_AR',

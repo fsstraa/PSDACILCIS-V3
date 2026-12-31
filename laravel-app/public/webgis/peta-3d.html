@@ -142,8 +142,8 @@
     <div class="pilih" id="pilihDasar"></div>
 
     <h2>Layer</h2>
-    <label class="cek"><input type="checkbox" data-layer="batas" checked><i style="height:3px;background:#fff59d;box-shadow:0 0 0 1px #39444c"></i>Batas kabupaten/kota</label>
-    <label class="cek"><input type="checkbox" data-layer="batas-kec"><i style="height:2px;background:#ffd54f;box-shadow:0 0 0 1px #39444c"></i>Batas kecamatan</label>
+    <label class="cek"><input type="checkbox" data-layer="batas" checked><i style="height:3px;background:#fff;box-shadow:0 0 0 1px #39444c"></i>Batas kabupaten/kota</label>
+    <label class="cek"><input type="checkbox" data-layer="batas-kec"><i style="height:2px;background:#fff59d;box-shadow:0 0 0 1px #39444c"></i>Batas kecamatan</label>
     <label class="cek"><input type="checkbox" data-layer="batas-desakel"><i style="height:2px;background:#b0bec5;box-shadow:0 0 0 1px #39444c"></i>Batas desa/kelurahan</label>
     <label class="cek"><input type="checkbox" data-layer="ws"><i style="background:#b026e8"></i>Wilayah Sungai</label>
     <label class="cek"><input type="checkbox" data-layer="das"><i style="background:linear-gradient(90deg,#ffb74d,#aed581,#ba68c8)"></i>Batas DAS</label>
@@ -442,15 +442,15 @@
       if (D.admKecamatan) {
         peta.addSource('batas-kec', { type: 'geojson', data: D.admKecamatan });
         peta.addSource('batas-kec-label', { type: 'geojson', data: buatTitikLabel(D.admKecamatan, (p) => p.NAMOBJ || p.WADMKC) });
-        tambahLayer('batas-kec', { id: 'batas-kec', type: 'line', source: 'batas-kec', paint: { 'line-color': '#ffd54f', 'line-width': 1.4, 'line-opacity': 0.95 } });
-        tambahLabel('batas-kec', 'batas-kec-label', 'batas-kec-label', '#ffe082', 11, 9);
+        tambahLayer('batas-kec', { id: 'batas-kec', type: 'line', source: 'batas-kec', paint: { 'line-color': '#fff59d', 'line-width': 1.4, 'line-opacity': 0.95 } });
+        tambahLabel('batas-kec', 'batas-kec-label', 'batas-kec-label', '#fff59d', 11, 9);
       }
       if (D.admKabKota) {
         peta.addSource('batas', { type: 'geojson', data: D.admKabKota });
         peta.addSource('batas-label', { type: 'geojson', data: buatTitikLabel(D.admKabKota, (p) => p.nama, true) });
         tambahLayer('batas', { id: 'batas-halo', type: 'line', source: 'batas', paint: { 'line-color': '#22303a', 'line-width': 4.5, 'line-opacity': 0.55 } });
-        tambahLayer('batas', { id: 'batas', type: 'line', source: 'batas', paint: { 'line-color': '#fff59d', 'line-width': 2.2 } });
-        tambahLabel('batas', 'batas-label', 'batas-label', '#fff59d', 13, 8);
+        tambahLayer('batas', { id: 'batas', type: 'line', source: 'batas', paint: { 'line-color': '#ffffff', 'line-width': 2.2 } });
+        tambahLabel('batas', 'batas-label', 'batas-label', '#ffffff', 13, 8);
       }
 
       // ---- Sungai orde 1–3 (warna sama dengan peta 2D) ----
