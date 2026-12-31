@@ -76,7 +76,15 @@
         </div>
 
         <div class="flex items-center gap-3">
-          <a href="{{ url('/') }}" target="_blank" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold border border-slate-200 shadow-sm flex items-center gap-1.5 transition-all">
+          @php
+            $publicDomain = trim((string) config('app.public_domain', ''));
+            $port = request()->getPort();
+            $portSuffix = ($port && !in_array($port, [80, 443], true)) ? ':' . $port : '';
+            $publicHref = $publicDomain !== ''
+              ? request()->getScheme() . '://' . $publicDomain . $portSuffix . '/'
+              : url('/');
+          @endphp
+          <a href="{{ $publicHref }}" target="_blank" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold border border-slate-200 shadow-sm flex items-center gap-1.5 transition-all">
             <i class="ph-bold ph-arrow-square-out text-sm"></i>
             <span>Buka Portal Publik</span>
           </a>

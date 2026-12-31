@@ -134,7 +134,15 @@
       
       <div class="sm:absolute sm:right-0 flex items-center gap-3">
         <!-- Logo Gembok Admin CMS Diskret di Bawah Sesuai Permintaan -->
-        <a href="admin.php" class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-slate-500 hover:text-jabar-gold hover:bg-slate-800 transition-all opacity-40 hover:opacity-100" title="Akses Admin CMS" aria-label="Akses Admin CMS">
+        @php
+          $adminDomain = trim((string) config('app.admin_domain', ''));
+          $port = request()->getPort();
+          $portSuffix = ($port && !in_array($port, [80, 443], true)) ? ':' . $port : '';
+          $adminHref = $adminDomain !== ''
+            ? request()->getScheme() . '://' . $adminDomain . $portSuffix . '/'
+            : 'admin.php';
+        @endphp
+        <a href="{{ $adminHref }}" class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-slate-500 hover:text-jabar-gold hover:bg-slate-800 transition-all opacity-40 hover:opacity-100" title="Akses Admin CMS" aria-label="Akses Admin CMS">
           <i class="ph-bold ph-lock-key text-sm"></i>
         </a>
       </div>

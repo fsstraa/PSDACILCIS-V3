@@ -67,6 +67,9 @@ return [
 
     'timezone' => 'UTC',
 
+    'admin_domain' => env('ADMIN_DOMAIN', ''),
+    'public_domain' => env('PUBLIC_DOMAIN', ''),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration
