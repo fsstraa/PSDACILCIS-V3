@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Symfony\Component\HttpFoundation\Response;
 
 class PsdaApiController extends Controller
 {
@@ -26,7 +28,7 @@ class PsdaApiController extends Controller
         require_once app_path('Legacy/includes/config.php');
     }
 
-    private function runLegacyEndpoint(string $filename): JsonResponse
+    private function runLegacyEndpoint(string $filename): Response
     {
         $this->bootLegacyConfig();
 
@@ -62,23 +64,59 @@ class PsdaApiController extends Controller
         }
     }
 
-    public function data(Request $request): JsonResponse
+    public function data(Request $request): Response
     {
+        $this->bootLegacyConfig();
+
+        // Proteksi anti-down: cegah spam ?force_tma=1 membanjiri request keluar ke server eksternal
+        if ($request->isMethod('GET') && $request->query('force_tma') === '1') {
+            if (!isAdminLoggedIn() && Cache::has('psda_tma_force_cooldown')) {
+                $_GET['force_tma'] = '0';
+            } else {
+                Cache::put('psda_tma_force_cooldown', true, 30);
+            }
+        }
+
+        // Caching respons GET publik 15 detik untuk menjaga server tetap stabil saat lonjakan trafik
+        if ($request->isMethod('GET') && $request->query('force_tma') !== '1' && !isAdminLoggedIn()) {
+            $cached = Cache::get('psda_public_data_response');
+            if (is_array($cached)) {
+                return response()->json($cached, 200, [], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+            }
+            $res = $this->runLegacyEndpoint('data.php');
+            if ($res instanceof JsonResponse && $res->getStatusCode() === 200) {
+                $decoded = json_decode($res->getContent(), true);
+                if (is_array($decoded)) {
+                    Cache::put('psda_public_data_response', $decoded, 15);
+                }
+            }
+            return $res;
+        }
+
+        if ($request->isMethod('POST')) {
+            Cache::forget('psda_public_data_response');
+        }
+
         return $this->runLegacyEndpoint('data.php');
     }
 
-    public function auth(Request $request): JsonResponse
+    public function auth(Request $request): Response
     {
         return $this->runLegacyEndpoint('auth.php');
     }
 
-    public function pengaduan(Request $request): JsonResponse
+    public function pengaduan(Request $request): Response
     {
         return $this->runLegacyEndpoint('pengaduan.php');
     }
 
-    public function upload(Request $request): JsonResponse
+    public function upload(Request $request): Response
     {
         return $this->runLegacyEndpoint('upload.php');
+    }
+
+    public function lampiran(Request $request): Response
+    {
+        return $this->runLegacyEndpoint('lampiran.php');
     }
 }

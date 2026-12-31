@@ -6,17 +6,24 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 $registerApiRoutes = static function (): void {
-    Route::match(['GET', 'POST', 'OPTIONS'], '/api/data', [PsdaApiController::class, 'data']);
-    Route::match(['GET', 'POST', 'OPTIONS'], '/api/data.php', [PsdaApiController::class, 'data']);
+    Route::match(['GET', 'OPTIONS'], '/api/data', [PsdaApiController::class, 'data'])->middleware('throttle:api-read');
+    Route::match(['GET', 'OPTIONS'], '/api/data.php', [PsdaApiController::class, 'data'])->middleware('throttle:api-read');
+    Route::post('/api/data', [PsdaApiController::class, 'data'])->middleware('throttle:api-write');
+    Route::post('/api/data.php', [PsdaApiController::class, 'data'])->middleware('throttle:api-write');
 
-    Route::match(['GET', 'POST', 'OPTIONS'], '/api/auth', [PsdaApiController::class, 'auth']);
-    Route::match(['GET', 'POST', 'OPTIONS'], '/api/auth.php', [PsdaApiController::class, 'auth']);
+    Route::match(['GET', 'OPTIONS'], '/api/auth', [PsdaApiController::class, 'auth'])->middleware('throttle:api-read');
+    Route::match(['GET', 'OPTIONS'], '/api/auth.php', [PsdaApiController::class, 'auth'])->middleware('throttle:api-read');
+    Route::post('/api/auth', [PsdaApiController::class, 'auth'])->middleware('throttle:api-auth');
+    Route::post('/api/auth.php', [PsdaApiController::class, 'auth'])->middleware('throttle:api-auth');
 
-    Route::match(['GET', 'POST', 'OPTIONS'], '/api/pengaduan', [PsdaApiController::class, 'pengaduan']);
-    Route::match(['GET', 'POST', 'OPTIONS'], '/api/pengaduan.php', [PsdaApiController::class, 'pengaduan']);
+    Route::match(['GET', 'POST', 'OPTIONS'], '/api/pengaduan', [PsdaApiController::class, 'pengaduan'])->middleware('throttle:api-write');
+    Route::match(['GET', 'POST', 'OPTIONS'], '/api/pengaduan.php', [PsdaApiController::class, 'pengaduan'])->middleware('throttle:api-write');
 
-    Route::match(['POST', 'OPTIONS'], '/api/upload', [PsdaApiController::class, 'upload']);
-    Route::match(['POST', 'OPTIONS'], '/api/upload.php', [PsdaApiController::class, 'upload']);
+    Route::match(['POST', 'OPTIONS'], '/api/upload', [PsdaApiController::class, 'upload'])->middleware('throttle:api-write');
+    Route::match(['POST', 'OPTIONS'], '/api/upload.php', [PsdaApiController::class, 'upload'])->middleware('throttle:api-write');
+
+    Route::get('/api/lampiran', [PsdaApiController::class, 'lampiran'])->middleware('throttle:api-read');
+    Route::get('/api/lampiran.php', [PsdaApiController::class, 'lampiran'])->middleware('throttle:api-read');
 };
 
 // 1. Subdomain Khusus Portal Admin CMS (e.g. admin.localhost atau admin.psda-cilcis.go.id)
