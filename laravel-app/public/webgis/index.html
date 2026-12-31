@@ -10,62 +10,8 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
   <link rel="stylesheet" href="css/style.css?v=20261229-batas-big-13">
 </head>
-<body>
+<body class="embed-mode">
   <a class="lewati" href="#peta">Langsung ke peta</a>
-  <header class="kop">
-    <button id="tombol-menu" type="button" aria-label="Buka atau tutup menu layer" aria-controls="menu" aria-expanded="true">
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-    </button>
-    <div class="logo-deret" aria-label="Logo instansi">
-      <img src="img/logo-jabar.png" alt="Logo Provinsi Jawa Barat" class="l-jabar">
-      <img src="img/logo-dsda.png" alt="Logo Dinas Sumber Daya Air Jawa Barat" class="l-dsda">
-      <img src="img/logo-psda.png" alt="Logo UPTD PSDA WS Ciliwung-Cisadane" class="l-psda">
-    </div>
-    <span class="pemisah" aria-hidden="true"></span>
-    <div class="judul">
-      <span id="kop-instansi" class="instansi">PROVINSI JAWA BARAT</span>
-      <h1 id="kop-judul">UPTD PSDA CILCIS</h1>
-      <span id="kop-sub" class="sub">WS Ciliwung - Cisadane</span>
-    </div>
-    <button id="btn-login" class="btn-login">
-    <span>Login</span>
-</button>
-  </header>
-  <div id="login-modal" class="login-modal">
-    <div class="login-box">
-
-        <button id="close-login" class="close-login">
-            &times;
-        </button>
-
-        <h2>Login WebGIS</h2>
-        <p>UPTD SUMBER DAYA AIR</p>
-
-        <form id="form-login">
-
-            <label for="login-username">Username / Email</label>
-            <input
-                type="text"
-                id="login-username"
-                placeholder="Masukkan username"
-                required
-            >
-
-            <label for="login-password">Password</label>
-            <input
-                type="password"
-                id="login-password"
-                placeholder="Masukkan password"
-                required
-            >
-
-            <button type="submit" class="btn-masuk">
-                Masuk
-            </button>
-
-        </form>
-    </div>
-</div>
 
   <div class="isi">
     <aside id="menu" aria-label="Menu layer"></aside>

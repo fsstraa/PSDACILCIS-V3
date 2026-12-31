@@ -38,14 +38,19 @@
  const ID = K.identitas || {};
 
 const elInstansi = document.getElementById('kop-instansi');
-if (elInstansi) {
-    elInstansi.textContent = ID.instansi || '';
-}
+if (elInstansi) elInstansi.textContent = ID.instansi || '';
 
-document.getElementById('kop-judul').textContent = ID.judul || 'WebGIS';
-document.getElementById('kop-sub').textContent = ID.subjudul || '';
-document.getElementById('kaki-sumber').textContent = ID.sumber || '';
-document.getElementById('kaki-sumber').title = ID.sumber || '';   // teks lengkap saat kursor diarahkan
+const elJudul = document.getElementById('kop-judul');
+if (elJudul) elJudul.textContent = ID.judul || 'WebGIS';
+
+const elSub = document.getElementById('kop-sub');
+if (elSub) elSub.textContent = ID.subjudul || '';
+
+const elSumber = document.getElementById('kaki-sumber');
+if (elSumber) {
+  elSumber.textContent = ID.sumber || '';
+  elSumber.title = ID.sumber || '';   // teks lengkap saat kursor diarahkan
+}
 
   /* ---------- menu bertingkat ---------- */
   const layerTerdaftar = {};   // id -> layer Leaflet
@@ -1307,40 +1312,6 @@ async function bacaShp(base, namaDI) {
     judul: 'Orthophoto Situ', isi: [{ warna: '#7a9a5a', label: 'Situ Bahar, Depok (drone BBWS)' }]
   });
 })();
-
-// FITUR LOGIN FRONTEND
-const btnLogin = document.getElementById('btn-login');
-// tombol Login disembunyikan sampai autentikasi siap (atur di js/config.js: tampilLogin)
-if (!(window.KONFIG || {}).tampilLogin && btnLogin) btnLogin.style.display = 'none';
-const loginModal = document.getElementById('login-modal');
-const closeLogin = document.getElementById('close-login');
-const formLogin = document.getElementById('form-login');
-
-btnLogin.addEventListener('click', () => {
-    loginModal.style.display = 'flex';
-});
-
-closeLogin.addEventListener('click', () => {
-    loginModal.style.display = 'none';
-});
-
-loginModal.addEventListener('click', (e) => {
-    if (e.target === loginModal) {
-        loginModal.style.display = 'none';
-    }
-});
-
-document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-        loginModal.style.display = 'none';
-    }
-});
-
-formLogin.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const isGitHubPages = /\.github\.io$/i.test(window.location.hostname);
-    window.top.location.href = isGitHubPages ? '../admin.html' : '../admin.php';
-});
 
 /* ==========================================================================
    Tematik: RTRW (pola ruang Perda) & Kawasan Hutan
