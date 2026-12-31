@@ -70,24 +70,19 @@
 
       <!-- LAYAR 2: HALAMAN PETA WEBGIS (UKURAN SAMA DENGAN LAYAR DATA TMA: max-w-7xl) -->
       <div id="tmaMapScreen" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-4 sm:space-y-5">
-        <div class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 px-4 sm:px-6 py-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 px-4 sm:px-6 py-4 sm:py-5 shadow-sm">
           <div class="min-w-0">
-            <span class="text-[10px] font-bold text-sky-600 uppercase tracking-widest bg-sky-50 px-2.5 py-1 rounded-full">Peta Hidrologi Interaktif</span>
-            <h2 class="text-lg sm:text-2xl font-black text-jabar-navy mt-1 leading-snug">Peta WebGIS Sumber Daya Air WS Ciliwung-Cisadane</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Sebaran Pos Duga Air (PDA), Pos Curah Hujan (PCH), jaringan irigasi, situ, dan batas wilayah.</p>
+            <h2 class="text-lg sm:text-2xl font-black text-jabar-navy leading-snug">Peta Daerah Sumber Daya Air WS Ciliwung-Cisadane</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Sebaran Pos Duga Air (PDA), Pos Curah Hujan (PCH), jaringan irigasi, situ, dan batas wilayah.</p>
           </div>
-          <button type="button" onclick="closeWebgisMapModal()" class="px-4 py-2.5 rounded-xl bg-jabar-navy hover:bg-jabar-blue text-white border border-jabar-gold/50 text-xs font-bold shadow-md flex items-center gap-2 transition-all self-start sm:self-auto shrink-0">
-            <i class="ph-bold ph-arrow-left text-sm text-jabar-gold"></i>
-            <span>Kembali ke Data TMA</span>
-          </button>
         </div>
 
-        <div class="w-full h-[calc(100dvh-15rem)] min-h-[520px] sm:min-h-[600px] lg:min-h-[650px] bg-slate-100 rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-200 shadow-md relative">
+        <div class="w-full h-[calc(100dvh-13rem)] min-h-[560px] sm:min-h-[640px] lg:h-[78vh] lg:min-h-[680px] bg-slate-100 rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-200 shadow-md relative">
           <iframe
             id="webgisTmaFrame"
             data-src="webgis/index.html?embed=1&v=20261229-batas-big-13"
             class="w-full h-full border-0 block"
-            title="WebGIS Sumber Daya Air UPTD PSDA WS Ciliwung-Cisadane"
+            title="Peta Daerah Sumber Daya Air WS Ciliwung-Cisadane"
             allowfullscreen>
           </iframe>
         </div>
