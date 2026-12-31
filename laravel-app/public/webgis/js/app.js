@@ -1550,11 +1550,11 @@ async function bacaShp(base, namaDI) {
       };
       grup.on('add remove', aturLabel);
       peta.on('zoomend moveend', aturLabel);
-      Fitur.daftar(idItem, grup, true, legenda);
+      Fitur.daftar(idItem, grup, false, legenda);
       return;
     }
     layerMalas({
-      idItem, judul, sumber: 'Geoservice BIG', nyalaAwal: true,
+      idItem, judul, sumber: 'Geoservice BIG', nyalaAwal: false,
       muat: () => ambilSemua(`${BIG_BATAS}${layanan}/MapServer/0`, WHERE_BODEBEK, kolom),
       opsi, legenda
     });

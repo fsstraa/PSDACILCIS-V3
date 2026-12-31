@@ -31,10 +31,10 @@ window.KONFIG = {
   /* Menu bertingkat. Item tanpa data otomatis berlabel "Belum ada data".
      Item baru aktif setelah layernya didaftarkan lewat  Fitur.daftar(id, layer)  di js/app.js */
   menu: [
-    { id: 'peta-dasar', ikon: 'layers', nama: 'Peta Dasar', buka: true, isi: [
-      { id: 'batas-adm', nama: 'Batas Administrasi', ket: 'Kabupaten/Kota · BIG', isi: [
-        { id: 'batas-kec', nama: 'Batas Kecamatan', ket: 'Geoservice BIG' },
-        { id: 'batas-desakel', nama: 'Batas Desa/Kelurahan', ket: 'Geoservice BIG' }
+    { id: 'peta-dasar', ikon: 'layers', nama: 'Peta Dasar', buka: true, ket: 'sumber: Geoservice BIG', isi: [
+      { id: 'batas-adm', nama: 'Batas Administrasi', ket: 'Kabupaten/Kota', isi: [
+        { id: 'batas-kec', nama: 'Batas Kecamatan' },
+        { id: 'batas-desakel', nama: 'Batas Desa/Kelurahan' }
       ]},
       { id: 'wilayah-sungai', nama: 'Wilayah Sungai' },
       { id: 'batas-das',      nama: 'Batas DAS', ket: 'sumber: KLHK' },
@@ -46,7 +46,6 @@ window.KONFIG = {
       { id: 'pda',          nama: 'PDA', ket: 'Pos Duga Air' },
       { id: 'ch-satelit',   nama: 'CH Satelit' }
     ]},
-    { id: 'status-tma', ikon: 'chart', nama: 'STATUS TMA & PCH', jenis: 'aksi-status-tma', ket: 'Pantau status TMA & PCH real-time' },
     { id: 'irigasi', ikon: 'canal', nama: 'Irigasi', isi: [
       { id: 'bendung',          nama: 'Bendung' },
       { id: 'saluran-irigasi',  nama: 'Saluran Irigasi' },
