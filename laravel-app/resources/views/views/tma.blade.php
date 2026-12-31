@@ -38,8 +38,8 @@
         <div class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-slate-200/80 shadow-sm space-y-4">
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-100 pb-4">
             <div>
-              <h3 class="text-base sm:text-lg font-black text-jabar-navy">Daftar Pos Duga Air (PDA) &amp; Pos Curah Hujan (PCH) — Wilayah Jawa Barat</h3>
-              <p class="text-xs text-slate-500 mt-0.5">Menampilkan seluruh pos hidrologi di dalam batas administrasi Provinsi Jawa Barat (Kab/Kota Bogor, Kota Depok, Kab/Kota Bekasi), tersinkron dengan grafik di bawah. <span class="inline-flex items-center gap-1 font-bold text-red-600"><span class="w-2 h-2 rounded-full bg-red-600 inline-block"></span> Warna merah = Pos Mati / Offline</span></p>
+              <h3 class="text-base sm:text-lg font-black text-jabar-navy">Daftar Pos Duga Air (PDA) &amp; Pos Curah Hujan (PCH) — Wilayah Sungai Ciliwung Cisadane</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Menampilkan seluruh pos hidrologi di dalam Wilayah Sungai Ciliwung Cisadane</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <div class="inline-flex flex-wrap rounded-xl bg-slate-100 p-1 border border-slate-200">
@@ -87,28 +87,6 @@
           </div>
         </div>
 
-        <!-- 4. Legend Ambang Batas Siaga Banjir -->
-        <div id="tmaSiagaSection" class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-slate-200/80 shadow-sm space-y-3 sm:space-y-4">
-          <h4 class="text-[11px] sm:text-xs font-bold text-slate-700 uppercase tracking-wider">Kriteria Status Siaga Banjir Bendung Katulampa (Batas Elevasi):</h4>
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 text-xs">
-            <div class="p-3 rounded-xl sm:rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800">
-              <span class="font-black text-sm block">Normal</span>
-              <span class="text-[11px] text-emerald-600">&le; 50 cm (Aman)</span>
-            </div>
-            <div class="p-3 rounded-xl sm:rounded-2xl bg-sky-50 border border-sky-200 text-sky-800">
-              <span class="font-black text-sm block">Siaga 4</span>
-              <span class="text-[11px] text-sky-600">51 - 80 cm</span>
-            </div>
-            <div class="p-3 rounded-xl sm:rounded-2xl bg-amber-50 border border-amber-200 text-amber-800">
-              <span class="font-black text-sm block">Siaga 3</span>
-              <span class="text-[11px] text-amber-600">81 - 150 cm</span>
-            </div>
-            <div class="p-3 rounded-xl sm:rounded-2xl bg-rose-50 border border-rose-200 text-rose-800">
-              <span class="font-black text-sm block">Siaga 2 / 1</span>
-              <span class="text-[11px] text-rose-600">&gt; 150 cm (Bahaya)</span>
-            </div>
-          </div>
-        </div>
       </div>
 
       <!-- LAYAR 2: HALAMAN PETA WEBGIS (UKURAN SAMA DENGAN LAYAR DATA TMA: max-w-7xl) -->
