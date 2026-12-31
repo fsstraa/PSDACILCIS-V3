@@ -128,24 +128,9 @@
 
     </div>
 
-    <!-- Copyright Bar dengan Logo Gembok Diskret di Bawah -->
+    <!-- Copyright Bar -->
     <div class="relative pt-8 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-center gap-3 text-[11px] text-slate-500 text-center">
-      <p class="sm:px-10">&copy; 2026 UPTD PSDA Wilayah Sungai Ciliwung - Cisadane. Dinas Sumber Daya Air Provinsi Jawa Barat.</p>
-      
-      <div class="sm:absolute sm:right-0 flex items-center gap-3">
-        <!-- Logo Gembok Admin CMS Diskret di Bawah Sesuai Permintaan -->
-        @php
-          $adminDomain = trim((string) config('app.admin_domain', ''));
-          $port = request()->getPort();
-          $portSuffix = ($port && !in_array($port, [80, 443], true)) ? ':' . $port : '';
-          $adminHref = $adminDomain !== ''
-            ? request()->getScheme() . '://' . $adminDomain . $portSuffix . '/'
-            : 'admin.php';
-        @endphp
-        <a href="{{ $adminHref }}" class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-slate-500 hover:text-jabar-gold hover:bg-slate-800 transition-all opacity-40 hover:opacity-100" title="Akses Admin CMS" aria-label="Akses Admin CMS">
-          <i class="ph-bold ph-lock-key text-sm"></i>
-        </a>
-      </div>
+      <p>&copy; 2026 UPTD PSDA Wilayah Sungai Ciliwung - Cisadane. Dinas Sumber Daya Air Provinsi Jawa Barat.</p>
     </div>
 
   </div>
