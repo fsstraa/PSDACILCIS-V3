@@ -3,7 +3,7 @@
     <section id="view-tma" class="view-panel bg-slate-50">
 
       <!-- LAYAR 1: DATA TMA, PCH, POS PDA & GRAFIK (MUNCUL DULUAN) -->
-      <div id="tmaDataScreen" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
+      <div id="tmaDataScreen" class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-8 space-y-4 sm:space-y-6 lg:space-y-8">
 
         <!-- Header Data TMA / PCH -->
         <div class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 px-4 sm:px-6 py-4 sm:py-5 shadow-sm">
@@ -68,16 +68,16 @@
 
       </div>
 
-      <!-- LAYAR 2: HALAMAN PETA WEBGIS (UKURAN SAMA DENGAN LAYAR DATA TMA: max-w-7xl) -->
-      <div id="tmaMapScreen" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-4 sm:space-y-5">
-        <div class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 px-4 sm:px-6 py-4 sm:py-5 shadow-sm">
+      <!-- LAYAR 2: HALAMAN PETA WEBGIS (RESPONSIF OTOMATIS HP & DESKTOP: max-w-7xl) -->
+      <div id="tmaMapScreen" class="hidden max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-8 space-y-3 sm:space-y-4 lg:space-y-5">
+        <div class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 px-4 sm:px-6 py-3.5 sm:py-4 shadow-sm">
           <div class="min-w-0">
-            <h2 class="text-lg sm:text-2xl font-black text-jabar-navy leading-snug">Peta Daerah Sumber Daya Air WS Ciliwung-Cisadane</h2>
-            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Sebaran Pos Duga Air (PDA), Pos Curah Hujan (PCH), jaringan irigasi, situ, dan batas wilayah.</p>
+            <h2 class="text-base sm:text-xl lg:text-2xl font-black text-jabar-navy leading-snug">Peta Daerah Sumber Daya Air WS Ciliwung-Cisadane</h2>
+            <p class="text-[11px] sm:text-xs lg:text-sm text-slate-500 mt-0.5">Sebaran Pos Duga Air (PDA), Pos Curah Hujan (PCH), jaringan irigasi, situ, dan batas wilayah.</p>
           </div>
         </div>
 
-        <div class="w-full h-[calc(100dvh-13rem)] min-h-[560px] sm:min-h-[640px] lg:h-[78vh] lg:min-h-[680px] bg-slate-100 rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-200 shadow-md relative">
+        <div class="w-full h-[calc(100dvh-11rem)] min-h-[420px] sm:h-[calc(100dvh-13rem)] sm:min-h-[500px] lg:h-[calc(100dvh-13.5rem)] lg:min-h-[540px] lg:max-h-[820px] bg-slate-100 rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-200 shadow-md relative">
           <iframe
             id="webgisTmaFrame"
             data-src="webgis/index.html?embed=1&v=20261229-batas-big-13"

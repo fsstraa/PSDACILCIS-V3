@@ -359,7 +359,8 @@ body.embed-mode #tombol-menu-embed{display:inline-flex}
   .kop .judul h1{font-size:.92rem;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .kop .judul .sub{font-size:.66rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .btn-login{padding:5px 10px;font-size:12px}
-  #menu{z-index:1200;height:40%;max-height:260px;min-height:140px;font-size:.82rem;-webkit-overflow-scrolling:touch}
+  body.embed-mode #tombol-menu-embed{top:8px;left:46px;padding:6px 10px;font-size:.72rem;border-radius:8px}
+  #menu{z-index:1200;height:42%;max-height:240px;min-height:130px;font-size:.8rem;-webkit-overflow-scrolling:touch}
   #menu summary{padding:9px 12px;gap:8px}
   #menu summary .ik,.menu-aksi .ik{width:26px;height:26px}
   .menu-aksi{padding:9px 12px;gap:8px}
