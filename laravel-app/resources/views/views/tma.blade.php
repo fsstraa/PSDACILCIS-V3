@@ -34,12 +34,12 @@
           </div>
         </div>
 
-        <!-- 1. Daftar Terpadu Pos Duga Air (PDA) & Pos Curah Hujan (PCH) Real-Time -->
+        <!-- 1. Daftar Terpadu Pos Duga Air (PDA) & Pos Curah Hujan (PCH) Wilayah Jawa Barat -->
         <div class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-slate-200/80 shadow-sm space-y-4">
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-100 pb-4">
             <div>
-              <h3 class="text-base sm:text-lg font-black text-jabar-navy">Daftar Pos Duga Air (PDA) &amp; Pos Curah Hujan (PCH) Real-Time</h3>
-              <p class="text-xs text-slate-500 mt-0.5">Gabungan pos telemetri utama (Katulampa, Empang, Depok, Kali Bekasi) dan seluruh jaringan PDA &amp; PCH. <span class="inline-flex items-center gap-1 font-bold text-red-600"><span class="w-2 h-2 rounded-full bg-red-600 inline-block"></span> Warna merah = Pos Mati / Offline</span></p>
+              <h3 class="text-base sm:text-lg font-black text-jabar-navy">Daftar Pos Duga Air (PDA) &amp; Pos Curah Hujan (PCH) — Wilayah Jawa Barat</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Menampilkan seluruh pos hidrologi di dalam batas administrasi Provinsi Jawa Barat (Kab/Kota Bogor, Kota Depok, Kab/Kota Bekasi), tersinkron dengan grafik di bawah. <span class="inline-flex items-center gap-1 font-bold text-red-600"><span class="w-2 h-2 rounded-full bg-red-600 inline-block"></span> Warna merah = Pos Mati / Offline</span></p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <div class="inline-flex flex-wrap rounded-xl bg-slate-100 p-1 border border-slate-200">
@@ -59,20 +59,23 @@
           <div id="posHidrologiListGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </div>
 
-        <!-- 2. Visualisasi Grafik TMA & Debit Air Semua Pos (Chart.js) -->
+        <!-- 2. Visualisasi Grafik Garis Elevasi TMA & Debit Air Per Jam Semua Pos (Chart.js) -->
         <div id="tmaGrafikSection" class="glass-panel rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-8 border border-slate-200/80 shadow-xl space-y-4 sm:space-y-5 relative overflow-hidden">
           <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-sky-500 via-emerald-500 to-violet-500"></div>
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 border-b border-slate-100 pb-4">
             <div>
-              <h3 id="tmaChartTitle" class="text-base sm:text-lg font-black text-jabar-navy">Grafik Tinggi Muka Air (TMA) &amp; Debit Air Semua Pos</h3>
-              <p class="text-xs text-slate-500 mt-0.5">Pilih mode tampilan grafik untuk membandingkan tren TMA (cm) atau Debit Air (m³/dtk).</p>
+              <h3 id="tmaChartTitle" class="text-base sm:text-lg font-black text-jabar-navy">Grafik Garis Elevasi TMA &amp; Debit Air Per Jam (Semua Pos Jawa Barat)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Garis solid = Elevasi TMA (cm) &bull; Garis putus-putus = Estimasi Debit Air (m³/dtk).</p>
             </div>
-            <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 self-start lg:self-auto">
-              <button type="button" id="btnChartModeTma" onclick="setTMAChartMode('tma')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-jabar-navy text-white shadow-sm">
-                Grafik TMA (cm)
+            <div class="inline-flex flex-wrap rounded-xl bg-slate-100 p-1 border border-slate-200 self-start lg:self-auto">
+              <button type="button" id="btnChartModeBoth" onclick="setTMAChartMode('both')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-jabar-navy text-white shadow-sm">
+                TMA &amp; Debit
               </button>
-              <button type="button" id="btnChartModeDebit" onclick="setTMAChartMode('debit')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-jabar-navy">
-                Grafik Debit Air (m³/dtk)
+              <button type="button" id="btnChartModeTma" onclick="setTMAChartMode('tma')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-jabar-navy">
+                TMA (cm)
+              </button>
+              <button type="button" id="btnChartModeDebit" onclick="setTMAChartMode('debit')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-jabar-navy">
+                Debit (m³/dtk)
               </button>
             </div>
           </div>

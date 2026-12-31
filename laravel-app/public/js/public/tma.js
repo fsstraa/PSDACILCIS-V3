@@ -1,13 +1,171 @@
 ﻿/**
  * ------------------------------------------------------------------------------
- * 4. RENDER REAL-TIME MONITORING TINGGI MUKA AIR (TMA)
+ * 4. RENDER REAL-TIME MONITORING POS HIDROLOGI (WILAYAH JAWA BARAT)
+ *    & GRAFIK GARIS ELEVASI TMA + DEBIT AIR PER JAM
  * ------------------------------------------------------------------------------
  */
+
+// Daftar nama pos di luar batas administrasi Provinsi Jawa Barat (DKI Jakarta)
+const JABAR_BOUNDARY_WHITELIST = [
+  'bendung katulampa',
+  'pos duga air empang',
+  'pos duga air depok',
+  'pos pantau kali bekasi',
+  'pos awlr bendung cibalok gadok bogor',
+  'pos awlr bendung cibongas',
+  'pos awlr cileungsi',
+  'pos arr kemang pratama'
+];
+
+// Bounding box fallback + cek wilayah Jawa Barat (Kab/Kota Bogor, Depok, Kab/Kota Bekasi)
+function isInsideJabarBoundary(nama, coords) {
+  const norm = String(nama || '').trim().toLowerCase();
+  if (JABAR_BOUNDARY_WHITELIST.includes(norm)) return true;
+
+  // Cek apakah nama secara eksplisit memuat wilayah Jakarta/DKI
+  if (/jakarta|ancol|senayan|kalijodo|cipinang|sudetan|ujung menteng|abdulah syafei/i.test(norm)) {
+    return false;
+  }
+
+  // Fallback koordinat Jawa Barat (selatan -6.22 atau timur 106.95 di Bekasi)
+  if (Array.isArray(coords) && coords.length >= 2) {
+    const lng = Number(coords[0]);
+    const lat = Number(coords[1]);
+    if (lat <= -6.235) return true;
+    if (lng >= 106.95 && lat <= -6.18) return true;
+    return false;
+  }
+  return false;
+}
+
+function normalizeTmaCmFromFeature(p) {
+  if (p.TMA_cm !== undefined && p.TMA_cm !== '-') {
+    return Number(p.TMA_cm) || 0;
+  }
+  if (p.TMA_m !== undefined && p.TMA_m !== '-') {
+    const val = Number(p.TMA_m);
+    if (Number.isNaN(val)) return 0;
+    // Jika nilai < 15 asumsikan meter -> konversi ke cm; jika sudah puluhan asumsikan cm
+    return val < 15 ? Math.round(val * 100) : Math.round(val);
+  }
+  return null;
+}
+
+function getJabarStations(filterTab = 'all') {
+  const mainStations = Array.isArray(currentPSDAData && currentPSDAData.monitoringTMA)
+    ? currentPSDAData.monitoringTMA
+    : [];
+  const mainNamesSet = new Set(mainStations.map((m) => String(m.namaPos || '').trim().toLowerCase()));
+
+  const stations = [];
+
+  // 1. Pos PDA Utama (Katulampa, Empang, Depok, Kali Bekasi)
+  if (filterTab === 'all' || filterTab === 'pda') {
+    mainStations.forEach((pos) => {
+      stations.push({
+        id: pos.id || pos.namaPos,
+        jenis: 'PDA',
+        isUtama: true,
+        namaPos: pos.namaPos,
+        kodeStasiun: pos.kodeStasiun || `AWLR-${(pos.id || 'POS').toUpperCase()}`,
+        sungai: pos.sungai || 'WS Ciliwung-Cisadane',
+        wilayah: pos.wilayah || 'Jawa Barat',
+        tinggi: Number(pos.tinggi) || 0,
+        debit: typeof pos.debit !== 'undefined' ? Number(pos.debit) : 0,
+        status: pos.status || 'Normal',
+        ambang: pos.ambang || {},
+        kondisiCuaca: pos.kondisiCuaca || 'Berawan',
+        lastUpdate: pos.lastUpdate,
+        sumber: pos.sumberData || 'BBWS Ciliwung-Cisadane',
+        isOffline: String(pos.status || '').toLowerCase() === 'offline' || String(pos.statusAlat || '').toLowerCase() === 'offline',
+        histori: Array.isArray(pos.histori) && pos.histori.length ? pos.histori : [Number(pos.tinggi) || 0],
+        historiDebit: Array.isArray(pos.historiDebit) ? pos.historiDebit : null,
+        historiWaktu: Array.isArray(pos.historiWaktu) ? pos.historiWaktu : null
+      });
+    });
+
+    // 2. Pos PDA tambahan di dalam batas administrasi Jawa Barat
+    const rawPda = (window.DATA && window.DATA.posPDA && window.DATA.posPDA.features) || [];
+    rawPda.forEach((f) => {
+      const p = f.properties || {};
+      const coords = f.geometry && f.geometry.coordinates;
+      const nama = p.NAMOBJ || 'Pos Duga Air';
+      const norm = nama.trim().toLowerCase();
+      if (mainNamesSet.has(norm)) return;
+      if (!isInsideJabarBoundary(nama, coords)) return;
+
+      const statusAlat = String(p.Status_Alat || p.Status || 'online').toLowerCase();
+      const isOffline = statusAlat === 'offline' || statusAlat === 'mati';
+      const tmaCm = normalizeTmaCmFromFeature(p);
+      const estDebit = tmaCm !== null ? Number((tmaCm * 0.12).toFixed(1)) : 0;
+
+      stations.push({
+        id: p.Kode_Alat || norm,
+        jenis: 'PDA',
+        isUtama: false,
+        namaPos: nama,
+        kodeStasiun: p.Kode_Alat || '-',
+        sungai: p.Sungai || 'WS Ciliwung-Cisadane (Jawa Barat)',
+        wilayah: p.Wilayah || 'Provinsi Jawa Barat',
+        tinggi: tmaCm,
+        debit: estDebit,
+        status: isOffline ? 'Offline' : (p.Status || 'Online'),
+        ambang: {},
+        kondisiCuaca: '-',
+        lastUpdate: p.Update_Terakhir && p.Update_Terakhir !== '-' ? p.Update_Terakhir : null,
+        sumber: p.Sumber || 'BBWS Ciliwung-Cisadane',
+        isOffline,
+        histori: tmaCm !== null ? [tmaCm, tmaCm, tmaCm, tmaCm, tmaCm, tmaCm] : [null, null, null, null, null, null],
+        historiDebit: tmaCm !== null ? [estDebit, estDebit, estDebit, estDebit, estDebit, estDebit] : [null, null, null, null, null, null],
+        historiWaktu: null
+      });
+    });
+  }
+
+  // 3. Pos PCH di dalam batas administrasi Jawa Barat
+  if (filterTab === 'all' || filterTab === 'pch') {
+    const rawPch = (window.DATA && window.DATA.posPCH && window.DATA.posPCH.features) || [];
+    rawPch.forEach((f) => {
+      const p = f.properties || {};
+      const coords = f.geometry && f.geometry.coordinates;
+      const nama = p.NAMOBJ || 'Pos Curah Hujan';
+      if (!isInsideJabarBoundary(nama, coords)) return;
+
+      const statusAlat = String(p.Status_Alat || p.Status || 'online').toLowerCase();
+      const isOffline = statusAlat === 'offline' || statusAlat === 'mati';
+      const chMm = p.Curah_Hujan_mm !== undefined ? Number(p.Curah_Hujan_mm) : 0;
+
+      stations.push({
+        id: p.Kode_Alat || nama,
+        jenis: 'PCH',
+        isUtama: false,
+        namaPos: nama,
+        kodeStasiun: p.Kode_Alat || '-',
+        sungai: 'Pos Curah Hujan (ARR)',
+        wilayah: 'Provinsi Jawa Barat',
+        tinggi: null,
+        curahHujan: chMm,
+        debit: null,
+        status: isOffline ? 'Offline' : 'Online',
+        ambang: {},
+        kondisiCuaca: '-',
+        lastUpdate: p.Update_Terakhir && p.Update_Terakhir !== '-' ? p.Update_Terakhir : null,
+        sumber: p.Sumber || 'BBWS Ciliwung-Cisadane',
+        isOffline,
+        histori: [chMm, chMm, chMm, chMm, chMm, chMm],
+        historiDebit: null,
+        historiWaktu: null
+      });
+    });
+  }
+
+  return stations;
+}
+
 function renderTMACards() {
   renderPosHidrologiList();
   renderBerandaTMAMini();
 }
-
 
 async function refreshTMADataManual() {
   showToast('Menghubungi server telemetri resmi BBWS Ciliwung Cisadane & DSDA...', 'info');
@@ -39,17 +197,21 @@ async function refreshTMADataManual() {
 
 /**
  * ------------------------------------------------------------------------------
- * 5. CHART.JS VISUALISASI HISTORIS TMA MODERN & SMOOTH (4 POS, GRADIENT, CROSSHAIR)
+ * 5. CHART.JS VISUALISASI GARIS ELEVASI TMA & DEBIT AIR PER JAM (SEMUA POS JABAR)
  * ------------------------------------------------------------------------------
  */
 const TMA_CHART_PALETTE = [
-  { border: '#0ea5e9', top: 'rgba(14, 165, 233, 0.32)', bottom: 'rgba(14, 165, 233, 0.0)' },
-  { border: '#10b981', top: 'rgba(16, 185, 129, 0.28)', bottom: 'rgba(16, 185, 129, 0.0)' },
-  { border: '#f59e0b', top: 'rgba(245, 158, 11, 0.28)', bottom: 'rgba(245, 158, 11, 0.0)' },
-  { border: '#8b5cf6', top: 'rgba(139, 92, 246, 0.28)', bottom: 'rgba(139, 92, 246, 0.0)' }
+  { border: '#0ea5e9', top: 'rgba(14, 165, 233, 0.22)', bottom: 'rgba(14, 165, 233, 0.0)' },
+  { border: '#10b981', top: 'rgba(16, 185, 129, 0.20)', bottom: 'rgba(16, 185, 129, 0.0)' },
+  { border: '#f59e0b', top: 'rgba(245, 158, 11, 0.20)', bottom: 'rgba(245, 158, 11, 0.0)' },
+  { border: '#8b5cf6', top: 'rgba(139, 92, 246, 0.20)', bottom: 'rgba(139, 92, 246, 0.0)' },
+  { border: '#ec4899', top: 'rgba(236, 72, 153, 0.18)', bottom: 'rgba(236, 72, 153, 0.0)' },
+  { border: '#14b8a6', top: 'rgba(20, 184, 166, 0.18)', bottom: 'rgba(20, 184, 166, 0.0)' },
+  { border: '#ef4444', top: 'rgba(239, 68, 68, 0.18)', bottom: 'rgba(239, 68, 68, 0.0)' },
+  { border: '#6366f1', top: 'rgba(99, 102, 241, 0.18)', bottom: 'rgba(99, 102, 241, 0.0)' }
 ];
 
-let tmaChartMode = 'tma'; // 'tma' | 'debit'
+let tmaChartMode = 'both'; // 'both' | 'tma' | 'debit'
 let activePosHidrologiTab = 'all'; // 'all' | 'pda' | 'pch'
 
 function getPosHistoriDebit(pos) {
@@ -60,10 +222,15 @@ function getPosHistoriDebit(pos) {
   const currentTinggi = Number(pos.tinggi) || 0;
   const currentDebit = Number(pos.debit) || 0;
   if (currentTinggi <= 0 || currentDebit <= 0) {
-    return histori.map((v) => Number((Number(v || 0) * 0.08).toFixed(1)));
+    return histori.map((v) => (v === null ? null : Number((Number(v || 0) * 0.08).toFixed(1))));
   }
   const ratio = currentDebit / currentTinggi;
-  return histori.map((v) => Number((Number(v || 0) * ratio).toFixed(1)));
+  return histori.map((v) => (v === null ? null : Number((Number(v || 0) * ratio).toFixed(1))));
+}
+
+function getChartStations() {
+  // Ambil semua pos PDA Jawa Barat yang aktif untuk grafik garis elevasi & debit
+  return getJabarStations('pda');
 }
 
 // Plugin kustom Chart.js: Garis Crosshair Vertikal + Garis Batas Ambang Siaga 4
@@ -73,17 +240,17 @@ const tmaModernOverlayPlugin = {
     const { ctx, chartArea, scales } = chart;
     if (!chartArea || !scales.y) return;
 
-    // 1. Garis putus-putus Ambang Siaga 4 (hanya pada mode TMA)
-    const posList = (currentPSDAData && currentPSDAData.monitoringTMA) || [];
+    const stations = getChartStations();
     let activePos = null;
-    for (let i = 0; i < posList.length; i++) {
-      if (chart.isDatasetVisible(i)) {
-        activePos = posList[i];
+    for (let i = 0; i < stations.length; i++) {
+      const dsIdx = chart.data.datasets.findIndex((d) => d._stationId === stations[i].id && d._metric === 'tma');
+      if (dsIdx >= 0 && chart.isDatasetVisible(dsIdx) && stations[i].ambang && stations[i].ambang.siaga4) {
+        activePos = stations[i];
         break;
       }
     }
 
-    if (tmaChartMode === 'tma' && activePos && activePos.ambang && activePos.ambang.siaga4) {
+    if ((tmaChartMode === 'both' || tmaChartMode === 'tma') && activePos && activePos.ambang && activePos.ambang.siaga4) {
       const siaga4Val = activePos.ambang.siaga4;
       const yPos = scales.y.getPixelForValue(siaga4Val);
       if (yPos >= chartArea.top && yPos <= chartArea.bottom) {
@@ -96,7 +263,6 @@ const tmaModernOverlayPlugin = {
         ctx.lineTo(chartArea.right, yPos);
         ctx.stroke();
 
-        // Label Ambang Siaga 4 (terjepit aman di dalam area grafik agar tidak terpotong di HP)
         const labelText = `Batas Siaga 4 (${activePos.namaPos}): ${siaga4Val} cm`;
         ctx.font = '700 10px "Plus Jakarta Sans", sans-serif';
         const textWidth = ctx.measureText(labelText).width;
@@ -119,7 +285,6 @@ const tmaModernOverlayPlugin = {
       }
     }
 
-    // 2. Garis Crosshair Vertikal saat kursor diarahkan (hover)
     const activeElements = chart.tooltip && chart.tooltip.getActiveElements ? chart.tooltip.getActiveElements() : [];
     if (activeElements.length > 0) {
       const x = activeElements[0].element.x;
@@ -137,42 +302,143 @@ const tmaModernOverlayPlugin = {
 };
 
 function buildTMADatasets(ctx) {
-  const posList = (currentPSDAData && currentPSDAData.monitoringTMA) || [];
-  return posList.map((pos, idx) => {
+  const stations = getChartStations();
+  const datasets = [];
+
+  stations.forEach((pos, idx) => {
     const pal = TMA_CHART_PALETTE[idx % TMA_CHART_PALETTE.length];
     const grad = ctx.createLinearGradient(0, 0, 0, 340);
     grad.addColorStop(0, pal.top);
     grad.addColorStop(1, pal.bottom);
 
-    return {
-      label: pos.namaPos,
-      data: tmaChartMode === 'debit' ? getPosHistoriDebit(pos) : (pos.histori || []),
-      borderColor: pal.border,
-      backgroundColor: grad,
-      fill: true,
-      cubicInterpolationMode: 'monotone',
-      tension: 0.42,
-      borderWidth: 3,
-      pointRadius: 0,
-      pointHoverRadius: 7,
-      pointHoverBackgroundColor: pal.border,
-      pointHoverBorderColor: '#ffffff',
-      pointHoverBorderWidth: 3,
-      pointHitRadius: 20
-    };
+    if (tmaChartMode === 'both' || tmaChartMode === 'tma') {
+      datasets.push({
+        _stationId: pos.id,
+        _metric: 'tma',
+        label: `${pos.namaPos} (TMA cm)`,
+        data: pos.histori || [],
+        yAxisID: 'y',
+        borderColor: pal.border,
+        backgroundColor: tmaChartMode === 'tma' ? grad : 'transparent',
+        fill: tmaChartMode === 'tma',
+        cubicInterpolationMode: 'monotone',
+        tension: 0.35,
+        borderWidth: 2.5,
+        pointRadius: 4,
+        pointBackgroundColor: pal.border,
+        pointBorderColor: '#ffffff',
+        pointBorderWidth: 1.5,
+        pointHoverRadius: 7,
+        pointHoverBackgroundColor: pal.border,
+        pointHoverBorderColor: '#ffffff',
+        pointHoverBorderWidth: 3,
+        pointHitRadius: 16,
+        spanGaps: false
+      });
+    }
+
+    if (tmaChartMode === 'both' || tmaChartMode === 'debit') {
+      datasets.push({
+        _stationId: pos.id,
+        _metric: 'debit',
+        label: `${pos.namaPos} (Debit m³/dtk)`,
+        data: getPosHistoriDebit(pos),
+        yAxisID: tmaChartMode === 'both' ? 'y1' : 'y',
+        borderColor: pal.border,
+        backgroundColor: tmaChartMode === 'debit' ? grad : 'transparent',
+        fill: tmaChartMode === 'debit',
+        borderDash: tmaChartMode === 'both' ? [6, 4] : [],
+        cubicInterpolationMode: 'monotone',
+        tension: 0.35,
+        borderWidth: 2,
+        pointRadius: 3.5,
+        pointStyle: 'rectRounded',
+        pointBackgroundColor: '#ffffff',
+        pointBorderColor: pal.border,
+        pointBorderWidth: 2,
+        pointHoverRadius: 6.5,
+        pointHitRadius: 16,
+        spanGaps: false
+      });
+    }
   });
+
+  return datasets;
 }
 
 function initTMAChart() {
   const canvas = document.getElementById('tmaChartCanvas');
-  if (!canvas || !currentPSDAData.monitoringTMA || !currentPSDAData.monitoringTMA.length) return;
+  const stations = getChartStations();
+  if (!canvas || !stations.length) return;
 
-  const firstPos = currentPSDAData.monitoringTMA[0];
-  const labels = (firstPos && firstPos.historiWaktu) || ['12:00', '13:00', '14:00', '15:00', '16:00', 'Sekarang'];
+  const firstWithLabels = stations.find((s) => Array.isArray(s.historiWaktu) && s.historiWaktu.length);
+  const labels = (firstWithLabels && firstWithLabels.historiWaktu) || ['08:00', '09:00', '10:00', '11:00', '12:00', 'Sekarang'];
   const ctx = canvas.getContext('2d');
 
   if (tmaChartInstance) {
     tmaChartInstance.destroy();
+  }
+
+  const scalesConfig = {
+    x: {
+      border: { display: false },
+      grid: { display: false },
+      ticks: {
+        padding: 8,
+        color: '#64748b',
+        font: { family: 'Plus Jakarta Sans', size: 11, weight: '700' },
+        callback: function (val, idx) {
+          const lbl = this.getLabelForValue(val);
+          return lbl && !String(lbl).includes('WIB') ? `${lbl} WIB` : lbl;
+        }
+      }
+    },
+    y: {
+      type: 'linear',
+      position: 'left',
+      beginAtZero: true,
+      suggestedMax: tmaChartMode === 'debit' ? 60 : 350,
+      border: { display: false },
+      grid: {
+        color: 'rgba(226, 232, 240, 0.75)',
+        drawTicks: false
+      },
+      title: {
+        display: true,
+        text: tmaChartMode === 'debit' ? 'Debit Air (m³/dtk)' : 'Elevasi TMA (cm)',
+        color: '#0f2b5c',
+        font: { family: 'Plus Jakarta Sans', size: 11, weight: '800' }
+      },
+      ticks: {
+        padding: 10,
+        color: '#64748b',
+        font: { family: 'Plus Jakarta Sans', size: 11, weight: '600' },
+        callback: (v) => tmaChartMode === 'debit' ? `${v} m³/dtk` : `${v} cm`
+      }
+    }
+  };
+
+  if (tmaChartMode === 'both') {
+    scalesConfig.y1 = {
+      type: 'linear',
+      position: 'right',
+      beginAtZero: true,
+      suggestedMax: 60,
+      border: { display: false },
+      grid: { drawOnChartArea: false },
+      title: {
+        display: true,
+        text: 'Debit Air (m³/dtk)',
+        color: '#0284c7',
+        font: { family: 'Plus Jakarta Sans', size: 11, weight: '800' }
+      },
+      ticks: {
+        padding: 10,
+        color: '#0284c7',
+        font: { family: 'Plus Jakarta Sans', size: 11, weight: '600' },
+        callback: (v) => `${v} m³/dtk`
+      }
+    };
   }
 
   tmaChartInstance = new Chart(ctx, {
@@ -190,13 +456,8 @@ function initTMAChart() {
         intersect: false
       },
       animation: {
-        duration: 1100,
+        duration: 900,
         easing: 'easeOutQuart'
-      },
-      transitions: {
-        active: {
-          animation: { duration: 250 }
-        }
       },
       plugins: {
         legend: { display: false },
@@ -217,44 +478,17 @@ function initTMAChart() {
               return items.length ? `Jam Pantauan: ${items[0].label} WIB` : '';
             },
             label: function (ctxItem) {
-              const pos = currentPSDAData.monitoringTMA[ctxItem.datasetIndex];
               const val = ctxItem.raw;
-              if (tmaChartMode === 'debit') {
-                const tmaVal = pos && pos.histori ? pos.histori[ctxItem.dataIndex] : '-';
-                return ` ${ctxItem.dataset.label}: ${val} m³/dtk (TMA: ${tmaVal} cm)`;
+              if (val === null || val === undefined) {
+                return ` ${ctxItem.dataset.label}: Offline / Mati`;
               }
-              const st = pos ? hitungStatusTMA(val, pos.ambang).text : 'Normal';
-              return ` ${ctxItem.dataset.label}: ${val} cm (${st})`;
+              const unit = ctxItem.dataset._metric === 'debit' ? 'm³/dtk' : 'cm';
+              return ` ${ctxItem.dataset.label}: ${val} ${unit}`;
             }
           }
         }
       },
-      scales: {
-        y: {
-          beginAtZero: true,
-          suggestedMax: tmaChartMode === 'debit' ? 60 : 350,
-          border: { display: false },
-          grid: {
-            color: 'rgba(226, 232, 240, 0.75)',
-            drawTicks: false
-          },
-          ticks: {
-            padding: 10,
-            color: '#64748b',
-            font: { family: 'Plus Jakarta Sans', size: 11, weight: '600' },
-            callback: (v) => tmaChartMode === 'debit' ? (v + ' m³/dtk') : (v + ' cm')
-          }
-        },
-        x: {
-          border: { display: false },
-          grid: { display: false },
-          ticks: {
-            padding: 8,
-            color: '#64748b',
-            font: { family: 'Plus Jakarta Sans', size: 11, weight: '700' }
-          }
-        }
-      }
+      scales: scalesConfig
     }
   });
 
@@ -263,78 +497,66 @@ function initTMAChart() {
 
 function renderTMAChartLegend() {
   const legendContainer = document.getElementById('tmaChartLegend');
-  if (!legendContainer || !currentPSDAData.monitoringTMA) return;
+  const stations = getChartStations();
+  if (!legendContainer || !stations.length) return;
 
   legendContainer.innerHTML = '';
 
-  currentPSDAData.monitoringTMA.forEach((pos, idx) => {
+  stations.forEach((pos, idx) => {
     const pal = TMA_CHART_PALETTE[idx % TMA_CHART_PALETTE.length];
-    const isVisible = tmaChartInstance ? tmaChartInstance.isDatasetVisible(idx) : true;
+    const matchingDatasets = tmaChartInstance
+      ? tmaChartInstance.data.datasets
+          .map((d, dsIdx) => ({ d, dsIdx }))
+          .filter((item) => item.d._stationId === pos.id)
+      : [];
+    const isVisible = matchingDatasets.length
+      ? matchingDatasets.some((item) => tmaChartInstance.isDatasetVisible(item.dsIdx))
+      : true;
 
-    const metricText = tmaChartMode === 'debit'
-      ? `${pos.debit ?? '-'} m³/dtk`
-      : `${pos.tinggi} cm`;
+    const tmaText = pos.isOffline ? 'MATI' : `${pos.tinggi ?? '-'} cm`;
+    const debitText = pos.isOffline ? '-' : `${pos.debit ?? '-'} m³/dtk`;
 
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = `chart-chip ${isVisible ? '' : 'inactive'}`;
+    btn.className = `chart-chip ${isVisible ? '' : 'inactive'} ${pos.isOffline ? 'border-red-300 bg-red-50 text-red-700' : ''}`;
     btn.innerHTML = `
-      <span class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background-color: ${pal.border}"></span>
+      <span class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background-color: ${pos.isOffline ? '#dc2626' : pal.border}"></span>
       <span>${escapeHtml(pos.namaPos)}</span>
-      <span class="font-mono text-[10px] text-slate-400">(${escapeHtml(metricText)})</span>
+      <span class="font-mono text-[10px] ${pos.isOffline ? 'text-red-600 font-bold' : 'text-slate-500'}">(${escapeHtml(tmaText)} &bull; ${escapeHtml(debitText)})</span>
     `;
-    btn.onclick = () => toggleTMADataset(idx);
+    btn.onclick = () => toggleTMADatasetByStation(pos.id);
     legendContainer.appendChild(btn);
   });
 }
 
-function toggleTMADataset(idx) {
+function toggleTMADatasetByStation(stationId) {
   if (!tmaChartInstance) return;
-  const isVisible = tmaChartInstance.isDatasetVisible(idx);
-  tmaChartInstance.setDatasetVisibility(idx, !isVisible);
+  const indices = [];
+  tmaChartInstance.data.datasets.forEach((d, idx) => {
+    if (d._stationId === stationId) indices.push(idx);
+  });
+  if (!indices.length) return;
+  const anyVisible = indices.some((idx) => tmaChartInstance.isDatasetVisible(idx));
+  indices.forEach((idx) => tmaChartInstance.setDatasetVisibility(idx, !anyVisible));
   tmaChartInstance.update();
   renderTMAChartLegend();
 }
 
 function setTMAChartMode(mode) {
-  tmaChartMode = mode === 'debit' ? 'debit' : 'tma';
+  tmaChartMode = (mode === 'tma' || mode === 'debit') ? mode : 'both';
+  const btnBoth = document.getElementById('btnChartModeBoth');
   const btnTma = document.getElementById('btnChartModeTma');
   const btnDebit = document.getElementById('btnChartModeDebit');
-  if (btnTma && btnDebit) {
-    const activeCls = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-jabar-navy text-white shadow-sm';
-    const inactiveCls = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-jabar-navy';
-    btnTma.className = tmaChartMode === 'tma' ? activeCls : inactiveCls;
-    btnDebit.className = tmaChartMode === 'debit' ? activeCls : inactiveCls;
-  }
+  const activeCls = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-jabar-navy text-white shadow-sm';
+  const inactiveCls = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-jabar-navy';
+  if (btnBoth) btnBoth.className = tmaChartMode === 'both' ? activeCls : inactiveCls;
+  if (btnTma) btnTma.className = tmaChartMode === 'tma' ? activeCls : inactiveCls;
+  if (btnDebit) btnDebit.className = tmaChartMode === 'debit' ? activeCls : inactiveCls;
   initTMAChart();
 }
 
 function updateTMAChart() {
-  const canvas = document.getElementById('tmaChartCanvas');
-  if (!tmaChartInstance || !canvas) {
-    initTMAChart();
-    return;
-  }
-
-  const posList = currentPSDAData.monitoringTMA || [];
-  if (posList.length !== tmaChartInstance.data.datasets.length) {
-    initTMAChart();
-    return;
-  }
-
-  if (posList[0] && posList[0].historiWaktu) {
-    tmaChartInstance.data.labels = posList[0].historiWaktu;
-  }
-
-  posList.forEach((pos, idx) => {
-    if (tmaChartInstance.data.datasets[idx]) {
-      tmaChartInstance.data.datasets[idx].data = tmaChartMode === 'debit' ? getPosHistoriDebit(pos) : (pos.histori || []);
-      tmaChartInstance.data.datasets[idx].label = pos.namaPos;
-    }
-  });
-
-  tmaChartInstance.update();
-  renderTMAChartLegend();
+  initTMAChart();
 }
 
 function switchPosHidrologiTab(tab) {
@@ -354,197 +576,126 @@ function renderPosHidrologiList() {
   const grid = document.getElementById('posHidrologiListGrid');
   if (!grid) return;
 
-  const mainStations = Array.isArray(currentPSDAData && currentPSDAData.monitoringTMA)
-    ? currentPSDAData.monitoringTMA
-    : [];
-  const mainNamesSet = new Set(mainStations.map((m) => String(m.namaPos || '').trim().toLowerCase()));
+  const stations = getJabarStations(activePosHidrologiTab);
 
-  const dataSource = window.DATA || {};
-  const rawPda = ((dataSource.posPDA && dataSource.posPDA.features) || []).filter((f) => {
-    const nm = String((f.properties && f.properties.NAMOBJ) || '').trim().toLowerCase();
-    return nm && !mainNamesSet.has(nm);
-  });
-  const rawPch = (dataSource.posPCH && dataSource.posPCH.features) || [];
+  if (!stations.length) {
+    grid.innerHTML = '<p class="text-xs text-slate-500 col-span-full py-4 text-center">Data pos hidrologi Jawa Barat belum tersedia.</p>';
+    return;
+  }
 
-  const cardsHtml = [];
+  grid.innerHTML = stations.map((pos) => {
+    const updateStr = pos.lastUpdate ? formatTanggalIndo(pos.lastUpdate) : '-';
 
-  // A. Pos Duga Air Utama (Katulampa, Empang, Depok, Kali Bekasi) + Pos PDA lainnya
-  if (activePosHidrologiTab === 'all' || activePosHidrologiTab === 'pda') {
-    mainStations.forEach((pos) => {
-      const statusMeta = hitungStatusTMA(pos.tinggi, pos.ambang);
-      const kodeStasiun = pos.kodeStasiun || `AWLR-${(pos.id || 'POS').toUpperCase()}`;
-      const debitAir = typeof pos.debit !== 'undefined' ? `${pos.debit} m³/dtk` : '-';
-      const isOffline = String(pos.status || '').toLowerCase() === 'offline' || String(pos.statusAlat || '').toLowerCase() === 'offline';
-
-      if (isOffline) {
-        cardsHtml.push(`
-          <div class="rounded-2xl border-2 border-red-700 bg-red-600 text-white p-4 shadow-lg shadow-red-200/70 flex flex-col justify-between gap-3">
-            <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-red-500/70">
-              <div class="min-w-0">
-                <span class="text-[10px] font-mono font-bold bg-red-800/70 text-red-100 px-2 py-0.5 rounded border border-red-400/40">${escapeHtml(kodeStasiun)}</span>
-                <h4 class="text-sm sm:text-base font-black text-white mt-1.5 leading-snug">${escapeHtml(pos.namaPos)}</h4>
-                <p class="text-[11px] text-red-100">${escapeHtml(pos.sungai || 'Pos Duga Air (PDA)')}</p>
-              </div>
-              <span class="text-[10px] font-black px-2.5 py-1 rounded-full bg-red-900/80 text-white border border-red-300/50 uppercase shrink-0">MATI / OFFLINE</span>
-            </div>
-            <div class="flex items-baseline justify-between gap-2">
-              <div>
-                <p class="text-[10px] uppercase tracking-wider text-red-100 font-bold">Tinggi Muka Air</p>
-                <p class="text-2xl font-black text-white tabular-nums">${escapeHtml(pos.tinggi ?? '-')} <span class="text-xs font-bold">cm</span></p>
-              </div>
-              <div class="text-right">
-                <p class="text-[10px] uppercase tracking-wider text-red-100 font-bold">Estimasi Debit</p>
-                <p class="text-sm font-black text-white tabular-nums">${escapeHtml(debitAir)}</p>
-              </div>
-            </div>
-            <div class="pt-2 border-t border-red-500/70 flex items-center justify-between text-[11px] text-red-100">
-              <span>Update: <strong class="text-white">${formatTanggalIndo(pos.lastUpdate)}</strong></span>
-              <button type="button" onclick="openWebgisMapModal()" class="text-white hover:text-red-100 font-bold underline flex items-center gap-1">
-                <i class="ph-bold ph-map-pin"></i>
-                <span>Peta</span>
-              </button>
-            </div>
-          </div>
-        `);
-        return;
-      }
-
-      cardsHtml.push(`
-        <div class="rounded-2xl border ${statusMeta.border} bg-white p-4 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-3">
-          <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-slate-100">
+    // Efek full warna merah jika pos mati / offline
+    if (pos.isOffline) {
+      const metricLabel = pos.jenis === 'PCH' ? 'Curah Hujan' : 'Tinggi Muka Air';
+      const metricVal = pos.jenis === 'PCH' ? `${pos.curahHujan ?? 0} mm` : `${pos.tinggi ?? '-'} cm`;
+      return `
+        <div class="rounded-2xl border-2 border-red-700 bg-red-600 text-white p-4 shadow-lg shadow-red-200/70 flex flex-col justify-between gap-3">
+          <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-red-500/70">
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-1.5">
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 uppercase">PDA Utama</span>
-                <span class="text-[10px] font-mono font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">${escapeHtml(kodeStasiun)}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-red-800/80 text-white border border-red-400/40 uppercase">${escapeHtml(pos.jenis)}</span>
+                <span class="text-[10px] font-mono font-bold bg-red-800/60 text-red-100 px-2 py-0.5 rounded border border-red-400/40">${escapeHtml(pos.kodeStasiun)}</span>
               </div>
-              <h4 class="text-sm sm:text-base font-black text-jabar-navy mt-1.5 leading-snug">${escapeHtml(pos.namaPos)}</h4>
-              <p class="text-[11px] text-slate-500">${escapeHtml(pos.sungai || '-')}</p>
+              <h4 class="text-sm sm:text-base font-black text-white mt-1.5 leading-snug">${escapeHtml(pos.namaPos)}</h4>
+              <p class="text-[11px] text-red-100">${escapeHtml(pos.wilayah)}</p>
             </div>
-            <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full ${statusMeta.bg} ${statusMeta.badgeColor} text-[10px] font-black uppercase shrink-0">
-              <span class="w-1.5 h-1.5 rounded-full ${statusMeta.indicator}"></span>
-              <span>${escapeHtml(pos.status)}</span>
-            </div>
+            <span class="text-[10px] font-black px-2.5 py-1 rounded-full bg-red-900/80 text-white border border-red-300/50 uppercase shrink-0">MATI / OFFLINE</span>
           </div>
           <div class="flex items-baseline justify-between gap-2">
             <div>
-              <p class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Tinggi Muka Air</p>
-              <p class="text-2xl sm:text-3xl font-black ${statusMeta.textColor} tabular-nums">${escapeHtml(pos.tinggi)} <span class="text-xs font-bold text-slate-500">cm</span></p>
+              <p class="text-[10px] uppercase tracking-wider text-red-100 font-bold">${metricLabel}</p>
+              <p class="text-2xl font-black text-white tabular-nums">${escapeHtml(metricVal)}</p>
             </div>
-            <div class="text-right">
-              <p class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Estimasi Debit</p>
-              <p class="text-sm font-black text-jabar-navy tabular-nums">${escapeHtml(debitAir)}</p>
-              <p class="text-[10px] text-slate-500 mt-0.5">${escapeHtml(pos.kondisiCuaca || 'Berawan')}</p>
+            ${pos.jenis === 'PDA' ? `
+              <div class="text-right">
+                <p class="text-[10px] uppercase tracking-wider text-red-100 font-bold">Estimasi Debit</p>
+                <p class="text-sm font-black text-white tabular-nums">${pos.debit !== null ? `${escapeHtml(pos.debit)} m³/dtk` : '-'}</p>
+              </div>
+            ` : ''}
+          </div>
+          <div class="pt-2 border-t border-red-500/70 flex items-center justify-between text-[11px] text-red-100">
+            <span>Update: <strong class="text-white">${escapeHtml(updateStr)}</strong></span>
+            <button type="button" onclick="openWebgisMapModal()" class="text-white hover:text-red-100 font-bold underline flex items-center gap-1">
+              <i class="ph-bold ph-map-pin"></i>
+              <span>Peta</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    if (pos.jenis === 'PCH') {
+      return `
+        <div class="rounded-2xl border border-slate-200/90 bg-slate-50/70 hover:bg-white p-4 transition-all hover:shadow-md flex flex-col justify-between gap-3">
+          <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-slate-200/60">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-violet-50 text-violet-700 border border-violet-200 uppercase">PCH</span>
+                <span class="text-[10px] font-mono font-bold text-slate-500 bg-white px-2 py-0.5 rounded border border-slate-200">${escapeHtml(pos.kodeStasiun)}</span>
+              </div>
+              <h4 class="text-sm sm:text-base font-black text-jabar-navy mt-1.5 leading-snug">${escapeHtml(pos.namaPos)}</h4>
+              <p class="text-[11px] text-slate-500">${escapeHtml(pos.wilayah)}</p>
+            </div>
+            <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 uppercase shrink-0">ONLINE</span>
+          </div>
+          <div class="flex items-baseline justify-between gap-2">
+            <div>
+              <p class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Curah Hujan</p>
+              <p class="text-2xl font-black text-violet-700 tabular-nums">${escapeHtml(pos.curahHujan ?? 0)} <span class="text-xs font-bold text-slate-500">mm</span></p>
             </div>
           </div>
-          <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
-            <span>Update: <strong class="text-slate-700">${formatTanggalIndo(pos.lastUpdate)}</strong></span>
+          <div class="pt-2 border-t border-slate-200/60 flex items-center justify-between text-[11px] text-slate-500">
+            <span>Update: <strong class="text-slate-700">${escapeHtml(updateStr)}</strong></span>
             <button type="button" onclick="openWebgisMapModal()" class="text-sky-600 hover:text-sky-800 font-bold flex items-center gap-1">
               <i class="ph-bold ph-map-pin"></i>
               <span>Peta</span>
             </button>
           </div>
         </div>
-      `);
-    });
+      `;
+    }
 
-    rawPda.forEach((f) => {
-      cardsHtml.push(buildPosFeatureCardHtml(f, 'PDA'));
-    });
-  }
-
-  // B. Pos Curah Hujan (PCH)
-  if (activePosHidrologiTab === 'all' || activePosHidrologiTab === 'pch') {
-    rawPch.forEach((f) => {
-      cardsHtml.push(buildPosFeatureCardHtml(f, 'PCH'));
-    });
-  }
-
-  if (!cardsHtml.length) {
-    grid.innerHTML = '<p class="text-xs text-slate-500 col-span-full py-4 text-center">Data pos hidrologi belum tersedia.</p>';
-    return;
-  }
-
-  grid.innerHTML = cardsHtml.join('');
-}
-
-function buildPosFeatureCardHtml(f, jenis) {
-  const p = f.properties || {};
-  const nama = p.NAMOBJ || 'Pos Hidrologi';
-  const sumber = p.Sumber || 'BBWS Ciliwung-Cisadane';
-  const kode = p.Kode_Alat || '-';
-  const statusAlat = String(p.Status_Alat || p.Status || 'online').toLowerCase();
-  const isOffline = statusAlat === 'offline' || statusAlat === 'mati';
-  const updateRaw = p.Update_Terakhir && p.Update_Terakhir !== '-' ? formatTanggalIndo(p.Update_Terakhir) : '-';
-
-  let nilaiLabel = 'Status';
-  let nilaiText = p.Status || 'Aktif';
-  if (jenis === 'PDA') {
-    nilaiLabel = 'TMA Terkini';
-    if (p.TMA_cm !== undefined && p.TMA_cm !== '-') nilaiText = `${p.TMA_cm} cm`;
-    else if (p.TMA_m !== undefined && p.TMA_m !== '-') nilaiText = `${p.TMA_m} m`;
-    else nilaiText = '-';
-  } else {
-    nilaiLabel = 'Curah Hujan';
-    nilaiText = p.Curah_Hujan_mm !== undefined ? `${p.Curah_Hujan_mm} mm` : '0 mm';
-  }
-
-  if (isOffline) {
+    const statusMeta = hitungStatusTMA(pos.tinggi ?? 0, pos.ambang);
+    const debitText = pos.debit !== null && pos.debit !== undefined ? `${pos.debit} m³/dtk` : '-';
     return `
-      <div class="rounded-2xl border-2 border-red-700 bg-red-600 text-white p-4 shadow-lg shadow-red-200/70 flex flex-col justify-between gap-2.5">
-        <div class="flex items-start justify-between gap-2 pb-2 border-b border-red-500/70">
+      <div class="rounded-2xl border ${pos.isUtama ? statusMeta.border : 'border-slate-200/90'} bg-white p-4 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-3">
+        <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-slate-100">
           <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-1.5">
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-red-800/80 text-white border border-red-400/40 uppercase">${escapeHtml(jenis)}</span>
-              <span class="text-[10px] font-mono font-bold bg-red-800/60 text-red-100 px-2 py-0.5 rounded border border-red-400/40">${escapeHtml(kode)}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 uppercase">${pos.isUtama ? 'PDA Utama' : 'PDA Jabar'}</span>
+              <span class="text-[10px] font-mono font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">${escapeHtml(pos.kodeStasiun)}</span>
             </div>
-            <h4 class="text-xs sm:text-sm font-black text-white mt-1.5 leading-snug">${escapeHtml(nama)}</h4>
+            <h4 class="text-sm sm:text-base font-black text-jabar-navy mt-1.5 leading-snug">${escapeHtml(pos.namaPos)}</h4>
+            <p class="text-[11px] text-slate-500">${escapeHtml(pos.sungai)}</p>
           </div>
-          <span class="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-red-900/80 text-white border border-red-300/50 uppercase shrink-0">MATI / OFFLINE</span>
+          <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full ${pos.isUtama ? `${statusMeta.bg} ${statusMeta.badgeColor}` : 'bg-emerald-50 text-emerald-700 border border-emerald-200'} text-[10px] font-black uppercase shrink-0">
+            <span class="w-1.5 h-1.5 rounded-full ${pos.isUtama ? statusMeta.indicator : 'bg-emerald-500'}"></span>
+            <span>${escapeHtml(pos.status)}</span>
+          </div>
         </div>
-        <div class="flex items-center justify-between text-xs py-1">
-          <span class="text-red-100">${nilaiLabel}: <strong class="text-white text-sm font-black">${escapeHtml(nilaiText)}</strong></span>
-          <button type="button" onclick="openWebgisMapModal()" class="text-white hover:text-red-100 font-bold underline flex items-center gap-1 text-[11px]">
+        <div class="flex items-baseline justify-between gap-2">
+          <div>
+            <p class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Tinggi Muka Air</p>
+            <p class="text-2xl sm:text-3xl font-black ${pos.isUtama ? statusMeta.textColor : 'text-jabar-navy'} tabular-nums">${escapeHtml(pos.tinggi ?? '-')} <span class="text-xs font-bold text-slate-500">cm</span></p>
+          </div>
+          <div class="text-right">
+            <p class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Estimasi Debit</p>
+            <p class="text-sm font-black text-jabar-navy tabular-nums">${escapeHtml(debitText)}</p>
+            ${pos.kondisiCuaca && pos.kondisiCuaca !== '-' ? `<p class="text-[10px] text-slate-500 mt-0.5">${escapeHtml(pos.kondisiCuaca)}</p>` : ''}
+          </div>
+        </div>
+        <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+          <span>Update: <strong class="text-slate-700">${escapeHtml(updateStr)}</strong></span>
+          <button type="button" onclick="openWebgisMapModal()" class="text-sky-600 hover:text-sky-800 font-bold flex items-center gap-1">
             <i class="ph-bold ph-map-pin"></i>
             <span>Peta</span>
           </button>
         </div>
-        <div class="pt-2 border-t border-red-500/70 flex items-center justify-between gap-2 text-[10px] text-red-100">
-          <span class="truncate" title="${escapeHtml(sumber)}">${escapeHtml(sumber)}</span>
-          <span class="shrink-0">Update: <strong class="text-white">${escapeHtml(updateRaw)}</strong></span>
-        </div>
       </div>
     `;
-  }
-
-  const jenisBadgeCls = jenis === 'PCH'
-    ? 'bg-violet-50 text-violet-700 border-violet-200'
-    : 'bg-sky-50 text-sky-700 border-sky-200';
-
-  return `
-    <div class="rounded-2xl border border-slate-200/90 bg-slate-50/70 hover:bg-white p-4 transition-all hover:shadow-md flex flex-col justify-between gap-2.5">
-      <div class="flex items-start justify-between gap-2 pb-2 border-b border-slate-200/60">
-        <div class="min-w-0">
-          <div class="flex flex-wrap items-center gap-1.5">
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${jenisBadgeCls} uppercase">${escapeHtml(jenis)}</span>
-            <span class="text-[10px] font-mono font-bold text-slate-500 bg-white px-2 py-0.5 rounded border border-slate-200">${escapeHtml(kode)}</span>
-          </div>
-          <h4 class="text-xs sm:text-sm font-extrabold text-jabar-navy mt-1.5 leading-snug">${escapeHtml(nama)}</h4>
-        </div>
-        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border bg-emerald-50 text-emerald-700 border-emerald-200 uppercase shrink-0">${escapeHtml(statusAlat)}</span>
-      </div>
-      <div class="flex items-center justify-between text-xs py-1">
-        <span class="text-slate-500">${nilaiLabel}: <strong class="text-jabar-navy text-sm font-black">${escapeHtml(nilaiText)}</strong></span>
-        <button type="button" onclick="openWebgisMapModal()" class="text-sky-600 hover:text-sky-800 font-bold flex items-center gap-1 text-[11px]">
-          <i class="ph-bold ph-map-pin"></i>
-          <span>Peta</span>
-        </button>
-      </div>
-      <div class="pt-2 border-t border-slate-200/60 flex items-center justify-between gap-2 text-[10px] text-slate-400">
-        <span class="truncate" title="${escapeHtml(sumber)}">${escapeHtml(sumber)}</span>
-        <span class="shrink-0">Update: <strong class="text-slate-600">${escapeHtml(updateRaw)}</strong></span>
-      </div>
-    </div>
-  `;
+  }).join('');
 }
 
 function ensureWebGISTMAReady() {
@@ -614,4 +765,3 @@ window.addEventListener('message', (e) => {
     closeWebgisMapModal();
   }
 });
-
