@@ -34,15 +34,37 @@
           </div>
         </div>
 
-        <!-- 1. Kartu Data TMA & Debit Air Pos Utama -->
-        <div id="tmaCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6"></div>
+        <!-- 1. Daftar Terpadu Pos Duga Air (PDA) & Pos Curah Hujan (PCH) Real-Time -->
+        <div class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-slate-200/80 shadow-sm space-y-4">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <h3 class="text-base sm:text-lg font-black text-jabar-navy">Daftar Pos Duga Air (PDA) &amp; Pos Curah Hujan (PCH) Real-Time</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Gabungan pos telemetri utama (Katulampa, Empang, Depok, Kali Bekasi) dan seluruh jaringan PDA &amp; PCH. <span class="inline-flex items-center gap-1 font-bold text-red-600"><span class="w-2 h-2 rounded-full bg-red-600 inline-block"></span> Warna merah = Pos Mati / Offline</span></p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex flex-wrap rounded-xl bg-slate-100 p-1 border border-slate-200">
+                <button type="button" id="btnTabPosAll" onclick="switchPosHidrologiTab('all')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-jabar-navy text-white shadow-sm transition-all">
+                  Semua Pos (PDA &amp; PCH)
+                </button>
+                <button type="button" id="btnTabPosPda" onclick="switchPosHidrologiTab('pda')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-jabar-navy transition-all">
+                  Pos Duga Air (PDA)
+                </button>
+                <button type="button" id="btnTabPosPch" onclick="switchPosHidrologiTab('pch')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-jabar-navy transition-all">
+                  Pos Curah Hujan (PCH)
+                </button>
+              </div>
+            </div>
+          </div>
 
-        <!-- 2. Visualisasi Grafik TMA & Debit Air (Chart.js) -->
+          <div id="posHidrologiListGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+
+        <!-- 2. Visualisasi Grafik TMA & Debit Air Semua Pos (Chart.js) -->
         <div id="tmaGrafikSection" class="glass-panel rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-8 border border-slate-200/80 shadow-xl space-y-4 sm:space-y-5 relative overflow-hidden">
           <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-sky-500 via-emerald-500 to-violet-500"></div>
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 border-b border-slate-100 pb-4">
             <div>
-              <h3 id="tmaChartTitle" class="text-base sm:text-lg font-black text-jabar-navy">Grafik Tinggi Muka Air (TMA) &amp; Debit Air</h3>
+              <h3 id="tmaChartTitle" class="text-base sm:text-lg font-black text-jabar-navy">Grafik Tinggi Muka Air (TMA) &amp; Debit Air Semua Pos</h3>
               <p class="text-xs text-slate-500 mt-0.5">Pilih mode tampilan grafik untuk membandingkan tren TMA (cm) atau Debit Air (m³/dtk).</p>
             </div>
             <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 self-start lg:self-auto">
@@ -60,32 +82,6 @@
           <div class="h-64 sm:h-80 lg:h-96 w-full relative">
             <canvas id="tmaChartCanvas"></canvas>
           </div>
-        </div>
-
-        <!-- 3. Daftar Nama Pos Duga Air (PDA) & Pos Curah Hujan (PCH) -->
-        <div class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-slate-200/80 shadow-sm space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
-            <div>
-              <h3 class="text-base sm:text-lg font-black text-jabar-navy">Daftar Pos Duga Air (PDA) &amp; Pos Curah Hujan (PCH)</h3>
-              <p class="text-xs text-slate-500 mt-0.5">Jaringan stasiun telemetri AWLR &amp; ARR di Wilayah Sungai Ciliwung-Cisadane.</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
-                <button type="button" id="btnTabPosPda" onclick="switchPosHidrologiTab('pda')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-jabar-navy text-white shadow-sm transition-all">
-                  Pos Duga Air (PDA)
-                </button>
-                <button type="button" id="btnTabPosPch" onclick="switchPosHidrologiTab('pch')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-jabar-navy transition-all">
-                  Pos Curah Hujan (PCH)
-                </button>
-              </div>
-              <button type="button" onclick="openWebgisMapModal()" class="px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold flex items-center gap-1.5 transition-colors">
-                <i class="ph-bold ph-map-pin text-sm"></i>
-                <span>Tampilkan Peta</span>
-              </button>
-            </div>
-          </div>
-
-          <div id="posHidrologiListGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4"></div>
         </div>
 
         <!-- 4. Legend Ambang Batas Siaga Banjir -->

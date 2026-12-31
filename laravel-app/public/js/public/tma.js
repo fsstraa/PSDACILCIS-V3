@@ -4,95 +4,8 @@
  * ------------------------------------------------------------------------------
  */
 function renderTMACards() {
-  const container = document.getElementById('tmaCardsGrid');
-  if (!container || !currentPSDAData.monitoringTMA) return;
-
-  container.innerHTML = '';
-
-  currentPSDAData.monitoringTMA.forEach((pos) => {
-    const statusMeta = hitungStatusTMA(pos.tinggi, pos.ambang);
-
-    // Persentase indikator gauge
-    const ambang = pos.ambang || {};
-    const maxGauge = ambang.siaga1 ? ambang.siaga1 + 50 : 250;
-    const persentase = Math.min(100, Math.round((pos.tinggi / maxGauge) * 100));
-
-    const kodeStasiun = pos.kodeStasiun || `AWLR-${(pos.id || 'POS').toUpperCase()}`;
-    const debitAir = typeof pos.debit !== 'undefined' ? `${pos.debit} m³/dtk` : '-';
-
-    const card = document.createElement('div');
-    card.className = `glass-panel rounded-2xl sm:rounded-3xl p-4 sm:p-6 border ${statusMeta.border} shadow-md sm:shadow-lg transition-all hover:shadow-xl relative overflow-hidden flex flex-col justify-between h-full`;
-
-    card.innerHTML = `
-      <div>
-        <!-- Status Badge Top -->
-        <div class="flex items-start justify-between gap-2 pb-3.5 border-b border-slate-100">
-          <div class="min-w-0">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">${escapeHtml(pos.sungai)}</span>
-              <span class="text-[9px] font-mono font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md border border-slate-200">${escapeHtml(kodeStasiun)}</span>
-            </div>
-            <h3 class="text-lg sm:text-xl font-black text-jabar-navy mt-1 leading-snug">${escapeHtml(pos.namaPos)}</h3>
-          </div>
-          <div class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full ${statusMeta.bg} ${statusMeta.badgeColor} text-[11px] sm:text-xs font-black uppercase tracking-wider flex-shrink-0">
-            <span class="w-2 h-2 rounded-full ${statusMeta.indicator}"></span>
-            <span>${escapeHtml(pos.status)}</span>
-          </div>
-        </div>
-
-        <!-- Main Elevation Gauge Display -->
-        <div class="py-4 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
-          <div>
-            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Tinggi Muka Air (TMA)</p>
-            <div class="flex items-baseline gap-1.5 mt-0.5">
-              <span class="text-4xl sm:text-5xl font-black ${statusMeta.textColor} tracking-tight tabular-nums">${escapeHtml(pos.tinggi)}</span>
-              <span class="text-base sm:text-lg font-bold text-slate-500">cm</span>
-            </div>
-            <p class="text-[11px] font-semibold text-slate-500 mt-1">
-              Estimasi Debit: <span class="font-bold text-jabar-navy tabular-nums">${escapeHtml(debitAir)}</span>
-            </p>
-          </div>
-
-          <!-- Mini Weather & Telemetry Info -->
-          <div class="bg-slate-50/90 border border-slate-200/70 rounded-xl px-3 py-2.5 text-xs space-y-1 sm:text-right sm:min-w-[175px]">
-            <p class="font-bold text-slate-700 flex items-center sm:justify-end gap-1.5">
-              <i class="ph-bold ph-cloud-sun text-sky-500 shrink-0"></i>
-              <span>${escapeHtml(pos.kondisiCuaca || 'Berawan')}</span>
-            </p>
-            <p class="text-[11px] text-slate-500">Unit: <span class="font-semibold text-slate-800">${escapeHtml(pos.petugasPiket || 'Telemetri AWLR')}</span></p>
-            ${pos.koordinatPos ? `<p class="text-[10px] font-mono text-slate-400 truncate"><i class="ph-fill ph-map-pin text-rose-500"></i> ${escapeHtml(pos.koordinatPos)}</p>` : ''}
-          </div>
-        </div>
-      </div>
-
-      <div>
-        <!-- Progress Meter Bar -->
-        <div class="space-y-1.5">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 text-[11px] font-semibold text-slate-500">
-            <span>Level Tampungan: <strong class="text-slate-700 tabular-nums">${persentase}%</strong></span>
-            <span class="text-[10px] sm:text-[11px] text-slate-400 tabular-nums">Siaga 4: ${ambang.siaga4 ?? '-'} cm &bull; Siaga 1: ${ambang.siaga1 ?? '-'} cm</span>
-          </div>
-          <div class="w-full h-2.5 sm:h-3 rounded-full bg-slate-100 overflow-hidden p-0.5 border border-slate-200">
-            <div class="h-full rounded-full transition-all duration-700 ${statusMeta.barColor}" style="width: ${persentase}%"></div>
-          </div>
-        </div>
-
-        <!-- Card Footer: Last Update -->
-        <div class="mt-4 sm:mt-5 pt-3.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
-          <span class="flex items-center gap-1.5 text-sky-600 font-bold">
-            <i class="ph-bold ph-broadcast text-sky-500"></i>
-            <span>Pos Telemetri AWLR</span>
-          </span>
-          <span>Update: <strong class="text-slate-600">${formatTanggalIndo(pos.lastUpdate)}</strong></span>
-        </div>
-      </div>
-    `;
-
-    container.appendChild(card);
-  });
-
-  renderBerandaTMAMini();
   renderPosHidrologiList();
+  renderBerandaTMAMini();
 }
 
 
@@ -137,7 +50,7 @@ const TMA_CHART_PALETTE = [
 ];
 
 let tmaChartMode = 'tma'; // 'tma' | 'debit'
-let activePosHidrologiTab = 'pda'; // 'pda' | 'pch'
+let activePosHidrologiTab = 'all'; // 'all' | 'pda' | 'pch'
 
 function getPosHistoriDebit(pos) {
   if (Array.isArray(pos.historiDebit) && pos.historiDebit.length) {
@@ -425,15 +338,15 @@ function updateTMAChart() {
 }
 
 function switchPosHidrologiTab(tab) {
-  activePosHidrologiTab = tab === 'pch' ? 'pch' : 'pda';
+  activePosHidrologiTab = (tab === 'pda' || tab === 'pch') ? tab : 'all';
+  const btnAll = document.getElementById('btnTabPosAll');
   const btnPda = document.getElementById('btnTabPosPda');
   const btnPch = document.getElementById('btnTabPosPch');
-  if (btnPda && btnPch) {
-    const activeCls = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-jabar-navy text-white shadow-sm transition-all';
-    const inactiveCls = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-jabar-navy transition-all';
-    btnPda.className = activePosHidrologiTab === 'pda' ? activeCls : inactiveCls;
-    btnPch.className = activePosHidrologiTab === 'pch' ? activeCls : inactiveCls;
-  }
+  const activeCls = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-jabar-navy text-white shadow-sm transition-all';
+  const inactiveCls = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-jabar-navy transition-all';
+  if (btnAll) btnAll.className = activePosHidrologiTab === 'all' ? activeCls : inactiveCls;
+  if (btnPda) btnPda.className = activePosHidrologiTab === 'pda' ? activeCls : inactiveCls;
+  if (btnPch) btnPch.className = activePosHidrologiTab === 'pch' ? activeCls : inactiveCls;
   renderPosHidrologiList();
 }
 
@@ -441,59 +354,197 @@ function renderPosHidrologiList() {
   const grid = document.getElementById('posHidrologiListGrid');
   if (!grid) return;
 
-  const dataSource = window.DATA || {};
-  const features = activePosHidrologiTab === 'pch'
-    ? ((dataSource.posPCH && dataSource.posPCH.features) || [])
-    : ((dataSource.posPDA && dataSource.posPDA.features) || []);
+  const mainStations = Array.isArray(currentPSDAData && currentPSDAData.monitoringTMA)
+    ? currentPSDAData.monitoringTMA
+    : [];
+  const mainNamesSet = new Set(mainStations.map((m) => String(m.namaPos || '').trim().toLowerCase()));
 
-  if (!features.length) {
+  const dataSource = window.DATA || {};
+  const rawPda = ((dataSource.posPDA && dataSource.posPDA.features) || []).filter((f) => {
+    const nm = String((f.properties && f.properties.NAMOBJ) || '').trim().toLowerCase();
+    return nm && !mainNamesSet.has(nm);
+  });
+  const rawPch = (dataSource.posPCH && dataSource.posPCH.features) || [];
+
+  const cardsHtml = [];
+
+  // A. Pos Duga Air Utama (Katulampa, Empang, Depok, Kali Bekasi) + Pos PDA lainnya
+  if (activePosHidrologiTab === 'all' || activePosHidrologiTab === 'pda') {
+    mainStations.forEach((pos) => {
+      const statusMeta = hitungStatusTMA(pos.tinggi, pos.ambang);
+      const kodeStasiun = pos.kodeStasiun || `AWLR-${(pos.id || 'POS').toUpperCase()}`;
+      const debitAir = typeof pos.debit !== 'undefined' ? `${pos.debit} m³/dtk` : '-';
+      const isOffline = String(pos.status || '').toLowerCase() === 'offline' || String(pos.statusAlat || '').toLowerCase() === 'offline';
+
+      if (isOffline) {
+        cardsHtml.push(`
+          <div class="rounded-2xl border-2 border-red-700 bg-red-600 text-white p-4 shadow-lg shadow-red-200/70 flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-red-500/70">
+              <div class="min-w-0">
+                <span class="text-[10px] font-mono font-bold bg-red-800/70 text-red-100 px-2 py-0.5 rounded border border-red-400/40">${escapeHtml(kodeStasiun)}</span>
+                <h4 class="text-sm sm:text-base font-black text-white mt-1.5 leading-snug">${escapeHtml(pos.namaPos)}</h4>
+                <p class="text-[11px] text-red-100">${escapeHtml(pos.sungai || 'Pos Duga Air (PDA)')}</p>
+              </div>
+              <span class="text-[10px] font-black px-2.5 py-1 rounded-full bg-red-900/80 text-white border border-red-300/50 uppercase shrink-0">MATI / OFFLINE</span>
+            </div>
+            <div class="flex items-baseline justify-between gap-2">
+              <div>
+                <p class="text-[10px] uppercase tracking-wider text-red-100 font-bold">Tinggi Muka Air</p>
+                <p class="text-2xl font-black text-white tabular-nums">${escapeHtml(pos.tinggi ?? '-')} <span class="text-xs font-bold">cm</span></p>
+              </div>
+              <div class="text-right">
+                <p class="text-[10px] uppercase tracking-wider text-red-100 font-bold">Estimasi Debit</p>
+                <p class="text-sm font-black text-white tabular-nums">${escapeHtml(debitAir)}</p>
+              </div>
+            </div>
+            <div class="pt-2 border-t border-red-500/70 flex items-center justify-between text-[11px] text-red-100">
+              <span>Update: <strong class="text-white">${formatTanggalIndo(pos.lastUpdate)}</strong></span>
+              <button type="button" onclick="openWebgisMapModal()" class="text-white hover:text-red-100 font-bold underline flex items-center gap-1">
+                <i class="ph-bold ph-map-pin"></i>
+                <span>Peta</span>
+              </button>
+            </div>
+          </div>
+        `);
+        return;
+      }
+
+      cardsHtml.push(`
+        <div class="rounded-2xl border ${statusMeta.border} bg-white p-4 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-3">
+          <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-slate-100">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 uppercase">PDA Utama</span>
+                <span class="text-[10px] font-mono font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">${escapeHtml(kodeStasiun)}</span>
+              </div>
+              <h4 class="text-sm sm:text-base font-black text-jabar-navy mt-1.5 leading-snug">${escapeHtml(pos.namaPos)}</h4>
+              <p class="text-[11px] text-slate-500">${escapeHtml(pos.sungai || '-')}</p>
+            </div>
+            <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full ${statusMeta.bg} ${statusMeta.badgeColor} text-[10px] font-black uppercase shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full ${statusMeta.indicator}"></span>
+              <span>${escapeHtml(pos.status)}</span>
+            </div>
+          </div>
+          <div class="flex items-baseline justify-between gap-2">
+            <div>
+              <p class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Tinggi Muka Air</p>
+              <p class="text-2xl sm:text-3xl font-black ${statusMeta.textColor} tabular-nums">${escapeHtml(pos.tinggi)} <span class="text-xs font-bold text-slate-500">cm</span></p>
+            </div>
+            <div class="text-right">
+              <p class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Estimasi Debit</p>
+              <p class="text-sm font-black text-jabar-navy tabular-nums">${escapeHtml(debitAir)}</p>
+              <p class="text-[10px] text-slate-500 mt-0.5">${escapeHtml(pos.kondisiCuaca || 'Berawan')}</p>
+            </div>
+          </div>
+          <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+            <span>Update: <strong class="text-slate-700">${formatTanggalIndo(pos.lastUpdate)}</strong></span>
+            <button type="button" onclick="openWebgisMapModal()" class="text-sky-600 hover:text-sky-800 font-bold flex items-center gap-1">
+              <i class="ph-bold ph-map-pin"></i>
+              <span>Peta</span>
+            </button>
+          </div>
+        </div>
+      `);
+    });
+
+    rawPda.forEach((f) => {
+      cardsHtml.push(buildPosFeatureCardHtml(f, 'PDA'));
+    });
+  }
+
+  // B. Pos Curah Hujan (PCH)
+  if (activePosHidrologiTab === 'all' || activePosHidrologiTab === 'pch') {
+    rawPch.forEach((f) => {
+      cardsHtml.push(buildPosFeatureCardHtml(f, 'PCH'));
+    });
+  }
+
+  if (!cardsHtml.length) {
     grid.innerHTML = '<p class="text-xs text-slate-500 col-span-full py-4 text-center">Data pos hidrologi belum tersedia.</p>';
     return;
   }
 
-  grid.innerHTML = features.map((f) => {
-    const p = f.properties || {};
-    const nama = p.NAMOBJ || 'Pos Hidrologi';
-    const sumber = p.Sumber || 'BBWS Ciliwung-Cisadane';
-    const kode = p.Kode_Alat || '-';
-    const statusAlat = (p.Status_Alat || p.Status || 'online').toLowerCase();
-    const isOffline = statusAlat === 'offline';
-    const badgeCls = isOffline
-      ? 'bg-slate-100 text-slate-600 border-slate-200'
-      : 'bg-emerald-50 text-emerald-700 border-emerald-200';
+  grid.innerHTML = cardsHtml.join('');
+}
 
-    let nilaiLabel = 'Status';
-    let nilaiText = p.Status || 'Aktif';
-    if (activePosHidrologiTab === 'pda') {
-      nilaiLabel = 'TMA Terkini';
-      if (p.TMA_cm !== undefined) nilaiText = `${p.TMA_cm} cm`;
-      else if (p.TMA_m !== undefined && p.TMA_m !== '-') nilaiText = `${p.TMA_m} m`;
-      else nilaiText = '-';
-    } else {
-      nilaiLabel = 'Curah Hujan';
-      nilaiText = p.Curah_Hujan_mm !== undefined ? `${p.Curah_Hujan_mm} mm` : '0 mm';
-    }
+function buildPosFeatureCardHtml(f, jenis) {
+  const p = f.properties || {};
+  const nama = p.NAMOBJ || 'Pos Hidrologi';
+  const sumber = p.Sumber || 'BBWS Ciliwung-Cisadane';
+  const kode = p.Kode_Alat || '-';
+  const statusAlat = String(p.Status_Alat || p.Status || 'online').toLowerCase();
+  const isOffline = statusAlat === 'offline' || statusAlat === 'mati';
+  const updateRaw = p.Update_Terakhir && p.Update_Terakhir !== '-' ? formatTanggalIndo(p.Update_Terakhir) : '-';
 
+  let nilaiLabel = 'Status';
+  let nilaiText = p.Status || 'Aktif';
+  if (jenis === 'PDA') {
+    nilaiLabel = 'TMA Terkini';
+    if (p.TMA_cm !== undefined && p.TMA_cm !== '-') nilaiText = `${p.TMA_cm} cm`;
+    else if (p.TMA_m !== undefined && p.TMA_m !== '-') nilaiText = `${p.TMA_m} m`;
+    else nilaiText = '-';
+  } else {
+    nilaiLabel = 'Curah Hujan';
+    nilaiText = p.Curah_Hujan_mm !== undefined ? `${p.Curah_Hujan_mm} mm` : '0 mm';
+  }
+
+  if (isOffline) {
     return `
-      <div class="rounded-2xl border border-slate-200/90 bg-slate-50/70 hover:bg-white p-3.5 transition-all hover:shadow-md flex flex-col justify-between gap-2.5">
-        <div class="flex items-start justify-between gap-2">
+      <div class="rounded-2xl border-2 border-red-700 bg-red-600 text-white p-4 shadow-lg shadow-red-200/70 flex flex-col justify-between gap-2.5">
+        <div class="flex items-start justify-between gap-2 pb-2 border-b border-red-500/70">
           <div class="min-w-0">
-            <span class="text-[10px] font-mono font-bold text-slate-500 bg-white px-2 py-0.5 rounded border border-slate-200">${escapeHtml(kode)}</span>
-            <h4 class="text-xs sm:text-sm font-extrabold text-jabar-navy mt-1.5 leading-snug">${escapeHtml(nama)}</h4>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-red-800/80 text-white border border-red-400/40 uppercase">${escapeHtml(jenis)}</span>
+              <span class="text-[10px] font-mono font-bold bg-red-800/60 text-red-100 px-2 py-0.5 rounded border border-red-400/40">${escapeHtml(kode)}</span>
+            </div>
+            <h4 class="text-xs sm:text-sm font-black text-white mt-1.5 leading-snug">${escapeHtml(nama)}</h4>
           </div>
-          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${badgeCls} uppercase shrink-0">${escapeHtml(statusAlat)}</span>
+          <span class="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-red-900/80 text-white border border-red-300/50 uppercase shrink-0">MATI / OFFLINE</span>
         </div>
-        <div class="flex items-center justify-between text-[11px] pt-2 border-t border-slate-200/70">
-          <span class="text-slate-500">${nilaiLabel}: <strong class="text-jabar-navy">${escapeHtml(nilaiText)}</strong></span>
-          <button type="button" onclick="openWebgisMapModal()" class="text-sky-600 hover:text-sky-800 font-bold flex items-center gap-1">
+        <div class="flex items-center justify-between text-xs py-1">
+          <span class="text-red-100">${nilaiLabel}: <strong class="text-white text-sm font-black">${escapeHtml(nilaiText)}</strong></span>
+          <button type="button" onclick="openWebgisMapModal()" class="text-white hover:text-red-100 font-bold underline flex items-center gap-1 text-[11px]">
             <i class="ph-bold ph-map-pin"></i>
             <span>Peta</span>
           </button>
         </div>
-        <p class="text-[10px] text-slate-400 truncate" title="${escapeHtml(sumber)}">${escapeHtml(sumber)}</p>
+        <div class="pt-2 border-t border-red-500/70 flex items-center justify-between gap-2 text-[10px] text-red-100">
+          <span class="truncate" title="${escapeHtml(sumber)}">${escapeHtml(sumber)}</span>
+          <span class="shrink-0">Update: <strong class="text-white">${escapeHtml(updateRaw)}</strong></span>
+        </div>
       </div>
     `;
-  }).join('');
+  }
+
+  const jenisBadgeCls = jenis === 'PCH'
+    ? 'bg-violet-50 text-violet-700 border-violet-200'
+    : 'bg-sky-50 text-sky-700 border-sky-200';
+
+  return `
+    <div class="rounded-2xl border border-slate-200/90 bg-slate-50/70 hover:bg-white p-4 transition-all hover:shadow-md flex flex-col justify-between gap-2.5">
+      <div class="flex items-start justify-between gap-2 pb-2 border-b border-slate-200/60">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${jenisBadgeCls} uppercase">${escapeHtml(jenis)}</span>
+            <span class="text-[10px] font-mono font-bold text-slate-500 bg-white px-2 py-0.5 rounded border border-slate-200">${escapeHtml(kode)}</span>
+          </div>
+          <h4 class="text-xs sm:text-sm font-extrabold text-jabar-navy mt-1.5 leading-snug">${escapeHtml(nama)}</h4>
+        </div>
+        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border bg-emerald-50 text-emerald-700 border-emerald-200 uppercase shrink-0">${escapeHtml(statusAlat)}</span>
+      </div>
+      <div class="flex items-center justify-between text-xs py-1">
+        <span class="text-slate-500">${nilaiLabel}: <strong class="text-jabar-navy text-sm font-black">${escapeHtml(nilaiText)}</strong></span>
+        <button type="button" onclick="openWebgisMapModal()" class="text-sky-600 hover:text-sky-800 font-bold flex items-center gap-1 text-[11px]">
+          <i class="ph-bold ph-map-pin"></i>
+          <span>Peta</span>
+        </button>
+      </div>
+      <div class="pt-2 border-t border-slate-200/60 flex items-center justify-between gap-2 text-[10px] text-slate-400">
+        <span class="truncate" title="${escapeHtml(sumber)}">${escapeHtml(sumber)}</span>
+        <span class="shrink-0">Update: <strong class="text-slate-600">${escapeHtml(updateRaw)}</strong></span>
+      </div>
+    </div>
+  `;
 }
 
 function ensureWebGISTMAReady() {
